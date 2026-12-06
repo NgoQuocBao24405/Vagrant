@@ -25,6 +25,13 @@ start=$(date +%s)
 containerlab deploy -t clab/so-do-mang-congty.clab.yml "$@"
 echo "deploy_s=$(( $(date +%s) - start ))"
 
+# 3b) Edgeshark: để VS Code (extension Containerlab) bắt gói tin trên interface của node.
+#     Lỗi ở bước này không làm hỏng lab, chỉ cảnh báo.
+docker compose -f docker/edgeshark/compose.yaml up -d --quiet-pull >/dev/null 2>&1 \
+  && echo "Edgeshark chay o cong 5001 (bat goi tin tu VS Code)" \
+  || echo "CANH BAO: khong chay duoc Edgeshark (docker compose -f docker/edgeshark/compose.yaml up -d)" >&2
+echo "Web noi bo tu Windows: http://192.168.56.10:8080"
+
 # 4) Chờ OSPF hội tụ (router-tru-so có 2 neighbor Full), tối đa 120 s
 echo "Cho OSPF hoi tu..."
 for i in $(seq 1 60); do

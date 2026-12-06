@@ -75,10 +75,14 @@ topology:
       kind: linux
       image: congty/web:1.0
       mgmt-ipv4: 172.20.20.31
+      # Mở web từ Windows: http://192.168.56.10:8080 (cổng 8080 của VM -> cổng 80 của may-chu-web)
+      ports: ["8080:80"]
       exec:
         - ip link set eth1 up
         - ip addr add 192.168.20.10/24 dev eth1
         - ip route replace default via 192.168.20.1 dev eth1
+        # Trả lời Windows (192.168.56.0/24) qua mạng quản lý eth0, không đi vào lab qua eth1
+        - ip route replace 192.168.56.0/24 via 172.20.20.1 dev eth0
     may-chu-dns:
       kind: linux
       image: congty/dns:1.0

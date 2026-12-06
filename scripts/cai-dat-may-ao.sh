@@ -89,6 +89,9 @@ for img in "$FRR_IMG" "$HOST_IMG"; do
   docker image inspect "$img" >/dev/null 2>&1 || docker pull -q "$img" || warn "khong keo duoc $img (thu lai: docker pull $img)"
 done
 
+log "Keo image Edgeshark (bat goi tin tu VS Code)"
+docker compose -f "$REPO/docker/edgeshark/compose.yaml" pull -q || warn "khong keo duoc image Edgeshark"
+
 log "Build image dich vu"
 docker build -q -t congty/web:1.0 "$REPO/docker/web" >/dev/null
 docker build -q -t congty/dns:1.0 -f "$REPO/docker/dns/Dockerfile" "$REPO" >/dev/null

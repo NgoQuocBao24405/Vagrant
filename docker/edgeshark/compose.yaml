@@ -1,0 +1,39 @@
+# Edgeshark (Siemens) – cho phép bắt gói tin trên interface của container lab
+# từ VS Code (extension Containerlab: chuột phải interface -> Capture).
+# Rút gọn từ https://github.com/siemens/edgeshark/raw/main/deployments/wget/docker-compose.yaml
+# Chạy trong VM: docker compose -f docker/edgeshark/compose.yaml up -d   (dung-lab.sh tự làm)
+# Cổng 5001 (packetflix) là nơi extension/Wireshark lấy luồng gói tin.
+name: edgeshark
+services:
+  gostwire:
+    image: ghcr.io/siemens/ghostwire:stable
+    pull_policy: missing
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp]
+    entrypoint: ["/gostwire", "--http=[::]:5000", "--brand=Edgeshark"]
+    user: "65534"
+    cap_drop: [ALL]
+    cap_add: [CAP_SYS_ADMIN, CAP_SYS_CHROOT, CAP_SYS_PTRACE, CAP_DAC_READ_SEARCH, CAP_DAC_OVERRIDE, CAP_NET_RAW, CAP_NET_ADMIN]
+    security_opt: [apparmor:unconfined]
+    pid: host
+    cgroup: host
+    networks:
+      ghost-in-da-edge: { priority: 100 }
+  edgeshark:
+    image: ghcr.io/siemens/packetflix:stable
+    pull_policy: missing
+    restart: unless-stopped
+    read_only: true
+    entrypoint: ["/packetflix", "--port=5001", "--discovery-service=gostwire.ghost-in-da-edge", "--gw-port=5000", "--proxy-discovery"]
+    ports: ["5001:5001"]
+    user: "65534"
+    cap_drop: [ALL]
+    cap_add: [CAP_SYS_ADMIN, CAP_SYS_CHROOT, CAP_SYS_PTRACE, CAP_DAC_READ_SEARCH, CAP_NET_ADMIN, CAP_NET_RAW]
+    security_opt: [apparmor:unconfined]
+    pid: host
+    networks:
+      ghost-in-da-edge: { priority: 100 }
+networks:
+  ghost-in-da-edge:
+    name: ghost-in-da-edge
