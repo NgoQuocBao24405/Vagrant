@@ -11,11 +11,11 @@ $ev = Join-Path $repo 'docs\evidence'
 $csv = Join-Path $ev 'so-lieu-do.csv'
 if (-not (Test-Path $csv)) { 'tc,lan,che_do,gia_tri,don_vi,thoi_diem,commit' | Out-File -Encoding ascii $csv }
 $commit = (git rev-parse --short HEAD) 2>$null
-function Ghi($tep, $s) { $s | Tee-Object -FilePath $tep -Append }
+function Ghi($tep, $s) { $s; Add-Content -Path $tep -Value $s -Encoding UTF8 }  # UTF-8 (Tee-Object cua PowerShell 5 ghi UTF-16, GitHub coi la tep nhi phan)
 function SoLieu($dong) { "$dong,$(Get-Date -Format s),$commit" | Out-File -Encoding ascii -Append $csv }
 
 # ---------- TC05 ----------
-$f = Join-Path $ev 'TC05_snapshot.log'; '' | Out-File $f
+$f = Join-Path $ev 'TC05_snapshot.log'; '' | Out-File -Encoding utf8 $f
 Ghi $f "# TC05 - snapshot save / restore / restore ten sai ($(Get-Date -Format s), commit $commit)"
 $ok = $true
 Ghi $f (vagrant snapshot save tc05-truoc 2>&1 | Out-String)
@@ -32,7 +32,7 @@ Ghi $f (vagrant snapshot delete tc05-truoc 2>&1 | Out-String)
 Ghi $f "=> TC05: $(if ($ok) {'PASS'} else {'FAIL'})"
 
 # ---------- TC06 ----------
-$f = Join-Path $ev 'TC06_box-cuc-bo.log'; '' | Out-File $f
+$f = Join-Path $ev 'TC06_box-cuc-bo.log'; '' | Out-File -Encoding utf8 $f
 Ghi $f "# TC06 - them box tu catalog cuc bo (file://), checksum sai bi tu choi ($(Get-Date -Format s))"
 $ok = $true
 $meta = Get-Content (Join-Path $repo 'boxes\metadata.json') -Raw | ConvertFrom-Json
@@ -57,7 +57,7 @@ Ghi $f "=> TC06: $(if ($ok) {'PASS'} else {'FAIL'})"
 
 # ---------- NFR01 (lan sau) ----------
 if (-not $BoQuaNFR01) {
-  $f = Join-Path $ev 'NFR01_vagrant-up-lan-sau.log'; '' | Out-File $f
+  $f = Join-Path $ev 'NFR01_vagrant-up-lan-sau.log'; '' | Out-File -Encoding utf8 $f
   Ghi $f "# NFR01 - vagrant halt roi do thoi gian vagrant up ($(Get-Date -Format s))"
   vagrant halt 2>&1 | ForEach-Object { Ghi $f $_ }
   $t = Measure-Command { vagrant up 2>&1 | ForEach-Object { Ghi $f $_ } }
