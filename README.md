@@ -64,8 +64,29 @@ docker/                  Dockerfile web/dns + compose.yaml chạy thử
 configs/                 cấu hình router FRR và DNS – nguồn sự thật
 clab/so-do-mang-congty.clab.yml   topology lab
 tests/kiem-tra-nhanh.sh  13 phép kiểm tra PASS/FAIL
+tests/                   bộ kiểm thử TC05–TC27 (bảng ở mục Kiểm thử)
+.github/workflows/       CI kiem-thu-lab.yml (TC24)
 docs/                    hướng dẫn từng bước, IP plan, nhật ký tuần, bằng chứng
 ```
+
+## Kiểm thử
+
+Bằng chứng ghi vào `docs/evidence/TCxx_*.log`, số đo gom vào `docs/evidence/so-lieu-do.csv`.
+
+| Script | Test case | Nội dung | Thời gian |
+|---|---|---|---|
+| `tests/kiem-thu-vagrant.ps1` (Windows) | TC05, TC06, NFR01 | snapshot save/restore; thêm box từ catalog `file://`, checksum sai bị từ chối; đo `vagrant up` | ~3 phút |
+| `tests/kiem-tra-nhanh.sh` | – | 13 phép kiểm tra nhanh OSPF/BGP/ping/DNS/HTTP | ~10 s |
+| `tests/kiem-thu-chuc-nang.sh` | TC13–TC17 | OSPF hai vùng, eBGP, eBGP không chính sách (RFC 8212), ma trận ping + traceroute, DNS/Web | 1–6 phút |
+| `tests/mo-phong-su-co.sh` | TC20, TC21 | rút dây; lỗi im lặng với timer OSPF mặc định và 1/4 s | ~9 phút |
+| `tests/suy-giam-lien-ket.sh` | TC22 | netem: trễ, jitter, mất gói, giới hạn băng thông (iperf3) | ~2 phút |
+| `tests/bat-goi-tin-kiem-thu.sh` | TC23 | bắt gói OSPF, BGP, DNS, HTTP ra tệp `.pcap` | ~1 phút |
+| `tests/danh-gia-tai-lap.sh` | TC25, TC26 | 3 chu kỳ gỡ → dựng → kiểm thử (NFR02, NFR04); RAM/CPU (NFR03) | ~5 phút |
+| `scripts/dong-goi-offline.sh` + `tests/kiem-thu-offline.sh` | TC26 (NFR05) | đóng gói image, cắt Internet, nạp lại image và dựng lab | ~3 phút |
+| `tests/kiem-tra-bang-chung.sh` | TC27 | mỗi test case có tệp bằng chứng | vài giây |
+| `.github/workflows/kiem-thu-lab.yml` | TC24 | CI: dựng lab trên runner Ubuntu, chạy TC13–TC17; job thứ hai cố ý cấu hình sai và phải bị phát hiện | vài phút |
+
+Hàm dùng chung: `tests/thu-vien-kiem-thu.sh`. Chạy trong VM: `cd /vagrant && ./tests/<tên script>.sh`.
 
 ## Tên thiết bị và SSH
 
@@ -81,6 +102,6 @@ ssh router-tru-so "show ip ospf neighbor"      # chạy một lệnh rồi thoá
 
 Từ Windows vào VM: `ssh may-ao-lab` (hoặc `vagrant ssh`). Bảng đổi tên cũ → mới: cuối [docs/bang-dia-chi-ip.md](docs/bang-dia-chi-ip.md).
 
-Nhánh: `bao` (làm việc) → `dev` (gộp, chạy thử) → `main` (ổn định). Chi tiết ở Bước 4 của hướng dẫn.
+Nhánh: `bao` (làm việc) → PR → `main` (ổn định). Mỗi lần push lên `bao`/`main` hoặc mở PR, GitHub Actions chạy workflow `kiem-thu-lab` (TC24).
 
 Bảng IP: [docs/bang-dia-chi-ip.md](docs/bang-dia-chi-ip.md)
