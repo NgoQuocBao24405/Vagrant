@@ -5,7 +5,7 @@
 # Bien moi truong (khong phai sua file):
 #   LAB_CPUS     so vCPU          (mac dinh 4; may yeu: 2)
 #   LAB_MEM      RAM tinh bang MB (mac dinh 6144; may yeu: 4096)
-#   LAB_BOX_URL  duong dan catalog box cuc bo, vd D:\vagrant-boxes\metadata.json
+#   LAB_BOX_URL  duong dan catalog box cuc bo, vd D:\DACN_2380600151_NgoQuocBao\07_BoxVagrant\metadata.json
 #                (dung khi cache box da bi xoa va HCP Vagrant khong con phuc vu)
 
 VM_CPUS = (ENV["LAB_CPUS"] || 4).to_i

@@ -60,7 +60,7 @@ if ($git) {
 } else { Add-Result 'FAIL' 'Git' 'chua cai Git' }
 
 # 6. Ban sao luu box (khuyen nghi)
-$arch = 'D:\vagrant-boxes\metadata.json'
+$arch = 'D:\DACN_2380600151_NgoQuocBao\07_BoxVagrant\metadata.json'
 Add-Result ($(if (Test-Path $arch) {'PASS'} else {'WARN'})) 'Ban luu tru box cuc bo' ($(if (Test-Path $arch) {$arch} else {'chua co - chay scripts\luu-tru-box.ps1'}))
 
 # In ket qua

@@ -54,3 +54,6 @@ Mỗi tuần ghi: đã làm gì, lệnh/kết quả quan trọng (dán output), 
   - `tests/kiem-thu-offline.sh`: `SHA256SUMS` ghi tên tệp tương đối nên `sha256sum -c` phải chạy trong `offline/`.
   - Log lần 1 của TC23 và TC26 offline giữ lại với hậu tố `_lan1-loi-script`.
 - Sau khi chạy xong, `dung-lab.sh` OSPF hội tụ ~17 s; `kiem-tra-nhanh.sh` ngay sau đó 11/13 (SPF chưa xong), chạy lại 13/13 PASS.
+- 18/12 tối: gom toàn bộ đồ án vào `D:\DACN_2380600151_NgoQuocBao\` (01_BaoCao, 02_MaNguon_Vagrant, 03_HuongDan, 04_KeHoach, 05_BieuMau, 06_Video, 07_BoxVagrant, 99_LuuTru). Repo chép sang `02_MaNguon_Vagrant` (giữ `.git`, `.vagrant`), box sang `07_BoxVagrant` (sửa `url` trong `boxes/metadata.json`, `$Dest` của `luu-tru-box.ps1`, đường dẫn trong `kiem-tra-may-windows.ps1`).
+  - NFR01: `vagrant up` máy ảo đã tạo (từ poweroff) ở thư mục mới **49,5 s** (≤ 120 s, PASS) – `docs/evidence/NFR01_vagrant-up-lan-sau.log`. Sau đó `dung-lab.sh` OSPF hội tụ ~16 s, `kiem-tra-nhanh.sh` 13/13 PASS.
+  - Lỗi gặp: sau khi chép thư mục, `private_key` trong `.vagrant` nhận quyền kế thừa (Everyone) nên OpenSSH bỏ khóa, `vagrant ssh` treo chờ mật khẩu. Sửa: `icacls <private_key> /inheritance:r /grant:r "<user>:F"`.

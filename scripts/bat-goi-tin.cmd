@@ -1,6 +1,6 @@
 @echo off
 rem bat-goi-tin.cmd - mo Wireshark tren Windows, xem goi tin THAT dang chay tren 1 day trong lab.
-rem Cach dung (CMD hoac PowerShell, trong D:\Vagrant):
+rem Cach dung (CMD hoac PowerShell, trong thu muc repo, vd D:\DACN_2380600151_NgoQuocBao\02_MaNguon_Vagrant):
 rem    scripts\bat-goi-tin.cmd                       -> mac dinh: router-chi-nhanh eth1 (day-tru-so-chi-nhanh)
 rem    scripts\bat-goi-tin.cmd router-bien eth3      -> chon router va cong khac
 rem Can: Wireshark da cai (winget install WiresharkFoundation.Wireshark), lab dang chay.

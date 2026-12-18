@@ -4,7 +4,7 @@
 #   powershell -ExecutionPolicy Bypass -File .\scripts\luu-tru-box.ps1
 #   (tuy chon) -Dest E:\vagrant-boxes  de luu sang o khac
 param(
-    [string]$Dest = 'D:\vagrant-boxes',
+    [string]$Dest = 'D:\DACN_2380600151_NgoQuocBao\07_BoxVagrant',
     [string]$Box = 'bento/ubuntu-24.04',
     [string]$Version = '202510.26.0'
 )

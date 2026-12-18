@@ -23,3 +23,4 @@ NFR02,3,dung-lab-den-hoi-tu,19.9,s,2026-12-18T13:47:10+00:00,689b6c1
 NFR04,3,so-muc-fail,0,muc,2026-12-18T13:47:56+00:00,689b6c1
 NFR03,1,ram-container-lab,133,MiB,2026-12-18T13:48:20+00:00,689b6c1
 NFR03,1,ram-may-ao-da-dung,696,MiB,2026-12-18T13:48:20+00:00,689b6c1
+NFR01,1,vagrant-up-lan-sau,49.5,s,2026-12-18T14:35:10+00:00,840ad79
