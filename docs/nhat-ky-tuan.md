@@ -46,7 +46,8 @@ Mỗi tuần ghi: đã làm gì, lệnh/kết quả quan trọng (dán output), 
 - TC23: lần 1 FAIL do lỗi script (xem dưới); chạy lại PASS – 3 tệp pcap có OSPF Hello, phiên BGP TCP 179, truy vấn DNS `web.congty.lab` và HTTP GET.
 - TC25 **FAIL** 2/3 chu kỳ: thời gian dựng lab đến hội tụ 20,4 / 20,0 / 19,9 s (NFR02 ≤ 180 s đạt), nhưng chu kỳ 1 TC16 chỉ 17/20 chiều ping (web → Internet, dns → chi nhánh, dns → Internet); chu kỳ 2, 3 100%.
 - TC26 tài nguyên PASS: RAM các container lab 133 MiB (≤ 3072 MiB), máy ảo dùng 695/5923 MiB, 4 vCPU. TC26 offline: lần 1 FAIL do lỗi script; chạy lại PASS – mất Internet, xóa image, `docker load` gói offline (350 MB, SHA256 khớp), dựng lab (deploy_s=144 khi không có Internet), `kiem-tra-nhanh.sh` 13/13.
-- TC27: 24/26 TC có bằng chứng, thiếu TC01 và TC24 (TC24 bổ sung sau khi CI chạy).
+- TC24 PASS (CI, `docs/evidence/TC24_ci.log`): run https://github.com/NgoQuocBao24405/Vagrant/actions/runs/50312860552 trên `bao` (commit `1c2e363`) xanh; job `kiem-thu-lab` 2 phút 2 giây, TC13–17 5/5 PASS (deploy_s=2, OSPF ~14 s); job `phat-hien-cau-hinh-sai` 5 phút 38 giây, IP sai 10.0.0.66 bị phát hiện (TC13, TC16 FAIL → job xanh).
+- TC27 **FAIL** 25/26: mọi TC có bằng chứng trừ TC01 (chưa có tệp TC01_* trong `docs/evidence/`). Lần chạy trước khi có CI: 24/26 (thiếu TC01, TC24).
 - Sửa script (lỗi lập trình, không đổi ngưỡng):
   - `scripts/dung-lab.sh`: sau khi máy ảo khởi động lại, container router cũ ở trạng thái Exited làm `containerlab deploy` lỗi; thêm bước gỡ container lab cũ còn sót trước khi deploy.
   - `tests/bat-goi-tin-kiem-thu.sh`: `tcpdump … | grep -q` + `pipefail` – grep thoát sớm, tcpdump nhận SIGPIPE nên kiểm tra báo lỗi giả; đổi sang `grep … >/dev/null`.

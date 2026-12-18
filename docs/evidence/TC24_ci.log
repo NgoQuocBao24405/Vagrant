@@ -1,0 +1,27 @@
+# TC24 – Tich hop lien tuc (GitHub Actions, workflow kiem-thu-lab)
+# Run #2: https://github.com/NgoQuocBao24405/Vagrant/actions/runs/50312860552
+# Kich hoat: push nhanh bao, commit 1c2e363 | tao 2026-12-18T14:13:21Z | xong 2026-12-18T14:19:03Z | ket luan: success
+
+Job kiem-thu-lab          : success  14:13:25Z -> 14:15:27Z (2 phut 2 giay)
+  containerlab validate   : Topology is valid name=congty nodes=10 links=10 (TC10)
+  dung-lab.sh             : deploy_s=2, OSPF hoi tu sau ~14 s (TC12)
+  kiem-thu-chuc-nang.sh   : lab hoi tu sau 3 s
+    PASS  TC13  3 router x 2 lang gieng Full; router-chi-nhanh co N IA 192.168.10/20.0 va N E2 0.0.0.0/0
+    PASS  TC14  Established; router-bien nhan 0.0.0.0/0 + 198.51.100.0/24; router-nha-mang nhan dung 3 LAN
+    PASS  TC15  khong route-map -> (Policy), khong trao doi tuyen; khoi phuc route-map -> trao doi lai binh thuong
+    PASS  TC16  ping 20/20 chieu; traceroute chi nhanh -> web qua router-tru-so, -> Internet qua router-bien
+    PASS  TC17  web.congty.lab = 192.168.20.10; HTTP 200; ten la -> NXDOMAIN
+  artifact                : bang-chung-ci (docs/evidence/TC1*)
+
+Job phat-hien-cau-hinh-sai: success  14:13:25Z -> 14:19:03Z (5 phut 38 giay)
+  co y sua configs/router-chi-nhanh/frr.conf: ip address 10.0.0.6/30 -> 10.0.0.66/30 (eth1)
+  kiem-thu-chuc-nang.sh (BO_QUA_TC15=1): "CANH BAO: lab chua hoi tu sau 120 s"
+    FAIL  TC13  router-tru-so, router-chi-nhanh thieu lang gieng Full
+    PASS  TC14
+    FAIL  TC16  ping 20/20 nhung traceroute chi nhanh -> web: 192.168.30.1 10.0.0.10 10.0.0.1 192.168.20.10 (vong qua router-bien, ky vong 192.168.30.1 10.0.0.5 192.168.20.10)
+    PASS  TC17
+    2 muc FAIL -> exit khac 0
+  "Dung ky vong: bo kiem thu phat hien cau hinh sai (exit khac 0)" -> job xanh
+
+=> TC24: PASS – CI dung lab tren runner Ubuntu 24.04, kiem thu 5/5 PASS; cau hinh sai bi phat hien (2 muc FAIL)
+Ghi chu: GitHub canh bao actions/checkout@v4, actions/upload-artifact@v4 dung Node.js 20 (da bi ep chay Node.js 24), khong anh huong ket qua.
