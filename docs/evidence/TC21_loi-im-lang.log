@@ -1,0 +1,93 @@
+# TC21 – Loi im lang tren day-tru-so-chi-nhanh (netem loss 100% hai dau): timer mac dinh va timer tinh chinh
+# thoi diem: 2026-12-18T13:32:50+00:00 | commit: 689b6c1 | containerlab: 0.82.0
+
+### Che do timer: mac-dinh
+  Timer intervals configured, Hello 10s, Dead 40s, Wait 40s, Retransmit 5
+
+## mac-dinh – lan 1
+  [t=4s] gay su co: containerlab tools netem set -n router-chi-nhanh -i eth1 --loss 100 >/dev/null && containerlab tools netem set -n router-tru-so -i eth2 --loss 100 >/dev/null
+  duong di trong luc su co: 192.168.30.1 * * * * * * * * * * * * * * * * * * * * * * * * * * * * * 
+  [t=60s] go su co: containerlab tools netem set -n router-chi-nhanh -i eth1 >/dev/null && containerlab tools netem set -n router-tru-so -i eth2 >/dev/null
+360 packets transmitted, 210 received, 41.6667% packet loss, time 74952ms
+rtt min/avg/max/mdev = 0.055/0.086/0.513/0.036 ms
+  => gian doan dai nhat (mac-dinh) lan 1: 30.0 s
+
+## mac-dinh – lan 2
+  [t=4s] gay su co: containerlab tools netem set -n router-chi-nhanh -i eth1 --loss 100 >/dev/null && containerlab tools netem set -n router-tru-so -i eth2 --loss 100 >/dev/null
+  duong di trong luc su co: 192.168.30.1 * * * * * * * * * * * * * * * * * * * * * * * * * * * * * 
+  [t=60s] go su co: containerlab tools netem set -n router-chi-nhanh -i eth1 >/dev/null && containerlab tools netem set -n router-tru-so -i eth2 >/dev/null
+360 packets transmitted, 208 received, 42.2222% packet loss, time 74964ms
+rtt min/avg/max/mdev = 0.051/0.084/0.235/0.021 ms
+  => gian doan dai nhat (mac-dinh) lan 2: 30.4 s
+
+## mac-dinh – lan 3
+  [t=4s] gay su co: containerlab tools netem set -n router-chi-nhanh -i eth1 --loss 100 >/dev/null && containerlab tools netem set -n router-tru-so -i eth2 --loss 100 >/dev/null
+  duong di trong luc su co: 192.168.30.1 * * * * * * * * * * * * * * * * * * * * * * * * * * * * * 
+  [t=60s] go su co: containerlab tools netem set -n router-chi-nhanh -i eth1 >/dev/null && containerlab tools netem set -n router-tru-so -i eth2 >/dev/null
+359 packets transmitted, 207 received, 42.3398% packet loss, time 74940ms
+rtt min/avg/max/mdev = 0.057/0.083/0.218/0.017 ms
+  => gian doan dai nhat (mac-dinh) lan 3: 30.4 s
+
+### Che do timer: tinh-chinh
+  Timer intervals configured, Hello 1s, Dead 4s, Wait 4s, Retransmit 5
+
+## tinh-chinh – lan 1
+  [t=4s] gay su co: containerlab tools netem set -n router-chi-nhanh -i eth1 --loss 100 >/dev/null && containerlab tools netem set -n router-tru-so -i eth2 --loss 100 >/dev/null
+  duong di trong luc su co: 192.168.30.1 * * 192.168.20.10 
+  [t=15s] go su co: containerlab tools netem set -n router-chi-nhanh -i eth1 >/dev/null && containerlab tools netem set -n router-tru-so -i eth2 >/dev/null
+120 packets transmitted, 104 received, 13.3333% packet loss, time 24832ms
+rtt min/avg/max/mdev = 0.066/0.093/0.455/0.045 ms
+  => gian doan dai nhat (tinh-chinh) lan 1: 3.2 s
+
+## tinh-chinh – lan 2
+  [t=4s] gay su co: containerlab tools netem set -n router-chi-nhanh -i eth1 --loss 100 >/dev/null && containerlab tools netem set -n router-tru-so -i eth2 --loss 100 >/dev/null
+  duong di trong luc su co: 192.168.30.1 * * 192.168.20.10 
+  [t=15s] go su co: containerlab tools netem set -n router-chi-nhanh -i eth1 >/dev/null && containerlab tools netem set -n router-tru-so -i eth2 >/dev/null
+120 packets transmitted, 102 received, 15% packet loss, time 24827ms
+rtt min/avg/max/mdev = 0.052/0.083/0.207/0.022 ms
+  => gian doan dai nhat (tinh-chinh) lan 2: 3.6 s
+
+## tinh-chinh – lan 3
+  [t=4s] gay su co: containerlab tools netem set -n router-chi-nhanh -i eth1 --loss 100 >/dev/null && containerlab tools netem set -n router-tru-so -i eth2 --loss 100 >/dev/null
+  duong di trong luc su co: 192.168.30.1 * * 192.168.20.10 
+  [t=15s] go su co: containerlab tools netem set -n router-chi-nhanh -i eth1 >/dev/null && containerlab tools netem set -n router-tru-so -i eth2 >/dev/null
+120 packets transmitted, 105 received, 12.5% packet loss, time 24896ms
+rtt min/avg/max/mdev = 0.060/0.084/0.216/0.028 ms
+  => gian doan dai nhat (tinh-chinh) lan 3: 3.0 s
+  Timer intervals configured, Hello 10s, Dead 40s, Wait 40s, Retransmit 5
+
+$ docker logs --since 20m router-tru-so
+2026/12/18 13:25:08 WATCHFRR: [NFX3B-68SEX] FD Limit set: 1048576 is too large.  Is this intentional?  Consider using --limit-fds. Limiting size to 100000
+2026/12/18 13:25:08 WATCHFRR: [T83RR-8SM5G] watchfrr 10.7.1_git starting: vty@0
+2026/12/18 13:25:08 WATCHFRR: [ZCJ3S-SPH5S] mgmtd state -> down : initial connection attempt failed
+2026/12/18 13:25:08 WATCHFRR: [ZCJ3S-SPH5S] zebra state -> down : initial connection attempt failed
+2026/12/18 13:25:08 WATCHFRR: [ZCJ3S-SPH5S] ospfd state -> down : initial connection attempt failed
+2026/12/18 13:25:08 WATCHFRR: [ZCJ3S-SPH5S] staticd state -> down : initial connection attempt failed
+2026/12/18 13:25:08 WATCHFRR: [YFT0P-5Q5YX] Forked background command [pid 19]: /usr/lib/frr/watchfrr.sh restart all
+2026/12/18 13:25:09 MGMTD: [NFX3B-68SEX] FD Limit set: 1048576 is too large.  Is this intentional?  Consider using --limit-fds. Limiting size to 100000
+2026/12/18 13:25:09 ZEBRA: [NFX3B-68SEX] FD Limit set: 1048576 is too large.  Is this intentional?  Consider using --limit-fds. Limiting size to 100000
+2026/12/18 13:25:09 ZEBRA: [SAPXX-HP5B5][EC 4043309108] Extended Error: failed to retrieve link settings
+2026/12/18 13:25:09 ZEBRA: [WVJCK-PPMGD][EC 4043309093] generic-netlink-cmd (NS 0) error: Not supported, type=RTM_GETADDR(22), seq=3, pid=29
+2026/12/18 13:25:09 ZEBRA: [QBKSZ-0KHCW][EC 4043309138] Disabling MPLS support (no kernel support)
+2026/12/18 13:25:09 OSPF: [NFX3B-68SEX] FD Limit set: 1048576 is too large.  Is this intentional?  Consider using --limit-fds. Limiting size to 100000
+2026/12/18 13:25:09 STATIC: [NFX3B-68SEX] FD Limit set: 1048576 is too large.  Is this intentional?  Consider using --limit-fds. Limiting size to 100000
+[41|mgmtd] sending configuration
+[42|zebra] sending configuration
+[45|ospfd] sending configuration
+[42|zebra] done
+[57|staticd] sending configuration
+Waiting for children to finish applying config...
+[62|watchfrr] sending configuration
+[41|mgmtd] done
+2026/12/18 13:25:09 WATCHFRR: [VTVCM-Y2NW3] Configuration Read in Took: 00:00:00
+[62|watchfrr] done
+[57|staticd] done
+[45|ospfd] done
+2026/12/18 13:25:09 WATCHFRR: [QDG3Y-BY5TN] mgmtd state -> up : connect succeeded
+2026/12/18 13:25:09 WATCHFRR: [QDG3Y-BY5TN] zebra state -> up : connect succeeded
+2026/12/18 13:25:09 WATCHFRR: [QDG3Y-BY5TN] ospfd state -> up : connect succeeded
+2026/12/18 13:25:09 WATCHFRR: [QDG3Y-BY5TN] staticd state -> up : connect succeeded
+2026/12/18 13:25:09 WATCHFRR: [KWE5Q-QNGFC] all daemons up, doing startup-complete notify
+2026/12/18 13:30:38 WATCHFRR: [VQK5M-9G0V1][EC 100663315] CPU starvation: {(event *)0x7fffaff921d8 arg=0x765d9a7ebbf0 ready               wakeup_send_echo() &(dmn)->t_wakeup from watchfrr/watchfrr.c:699} getting executed 298747ms late, warning threshold 4000ms. System load: 0.01, 0.20, 0.17
+2026/12/18 13:40:10 WATCHFRR: [VQK5M-9G0V1][EC 100663315] CPU starvation: {(event *)0x7fffaff921d8 arg=0x765d9a7ebc90 ready               wakeup_send_echo() &(dmn)->t_wakeup from watchfrr/watchfrr.c:699} getting executed 31932ms late, warning threshold 4000ms. System load: 0.14, 0.15, 0.14
+=> TC21: PASS – timer mac dinh: gian doan ~ dead interval 40 s (<= 45 s); timer 1/4: <= 5 s (NFR06)

@@ -1,0 +1,4 @@
+# Tong ket bat goi tin (2026-12-18T14:06:03+00:00, commit 689b6c1)
+PASS  TC23  pcap co OSPF Hello, phien BGP (TCP 179), truy van DNS web.congty.lab va HTTP GET
+----
+TAT CA PASS

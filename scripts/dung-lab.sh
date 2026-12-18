@@ -20,6 +20,13 @@ sudo iptables -C DOCKER-USER -i switch-may-chu -o switch-may-chu -j ACCEPT 2>/de
 # 2b) Khóa SSH + ~/.ssh/config: containerlab chép ~/.ssh/*.pub vào router khi deploy
 bash scripts/cau-hinh-ssh.sh >/dev/null
 
+# 2c) Container của lần dựng trước còn sót (vd sau khi máy ảo khởi động lại, router ở trạng thái Exited)
+#     làm deploy báo lỗi: gỡ chúng trước (giữ thư mục lab, như go-lab.sh)
+if docker ps -a --format '{{.Names}}' | grep -qxE 'router-(tru-so|chi-nhanh|bien|nha-mang)'; then
+  echo "Go container lab cu con sot truoc khi dung lai..."
+  containerlab destroy -t clab/so-do-mang-congty.clab.yml >/dev/null 2>&1 || true
+fi
+
 # 3) Dựng lab và đo thời gian
 start=$(date +%s)
 containerlab deploy -t clab/so-do-mang-congty.clab.yml "$@"

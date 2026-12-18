@@ -1,0 +1,5 @@
+# Tong ket tai lap va tai nguyen (2026-12-18T13:48:20+00:00, commit 689b6c1)
+FAIL  TC25  2/3 chu ky dat 100%; thoi gian dung lab den hoi tu <= 180 s (NFR02, NFR04)
+PASS  TC26  tong RAM container lab 133 MiB (chi tieu <= 3072 MiB, NFR03)
+----
+1 muc FAIL

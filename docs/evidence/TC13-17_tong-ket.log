@@ -1,0 +1,8 @@
+# Tong ket kiem thu chuc nang (2026-12-18T13:31:23+00:00, commit 689b6c1)
+PASS  TC13  3 router x 2 lang gieng Full; router-chi-nhanh co N IA 192.168.10/20.0 va N E2 0.0.0.0/0
+PASS  TC14  Established; router-bien nhan 0.0.0.0/0 + 198.51.100.0/24; router-nha-mang nhan dung 3 LAN
+FAIL  TC15  khong route-map -> (Policy), khong trao doi tuyen; khoi phuc route-map -> trao doi lai binh thuong
+FAIL  TC16  ping 16/20 chieu; traceroute chi nhanh -> web qua router-tru-so, -> Internet qua router-bien
+PASS  TC17  web.congty.lab = 192.168.20.10; HTTP 200; ten la -> NXDOMAIN
+----
+2 muc FAIL

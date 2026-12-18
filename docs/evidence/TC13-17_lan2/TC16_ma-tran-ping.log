@@ -1,0 +1,26 @@
+# TC16 – Ma tran ping giua 5 may (10 cap, 2 chieu) va traceroute theo duong thiet ke
+# thoi diem: 2026-12-18T14:08:13+00:00 | commit: 689b6c1 | containerlab: 0.82.0
+OK    may-tinh-tru-so -> may-tinh-chi-nhanh (192.168.30.100)
+OK    may-tinh-tru-so -> may-chu-web (192.168.20.10)
+OK    may-tinh-tru-so -> may-chu-dns (192.168.20.53)
+OK    may-tinh-tru-so -> may-ngoai-internet (198.51.100.10)
+OK    may-tinh-chi-nhanh -> may-tinh-tru-so (192.168.10.100)
+OK    may-tinh-chi-nhanh -> may-chu-web (192.168.20.10)
+OK    may-tinh-chi-nhanh -> may-chu-dns (192.168.20.53)
+OK    may-tinh-chi-nhanh -> may-ngoai-internet (198.51.100.10)
+OK    may-chu-web -> may-tinh-tru-so (192.168.10.100)
+OK    may-chu-web -> may-tinh-chi-nhanh (192.168.30.100)
+OK    may-chu-web -> may-chu-dns (192.168.20.53)
+OK    may-chu-web -> may-ngoai-internet (198.51.100.10)
+OK    may-chu-dns -> may-tinh-tru-so (192.168.10.100)
+OK    may-chu-dns -> may-tinh-chi-nhanh (192.168.30.100)
+OK    may-chu-dns -> may-chu-web (192.168.20.10)
+OK    may-chu-dns -> may-ngoai-internet (198.51.100.10)
+OK    may-ngoai-internet -> may-tinh-tru-so (192.168.10.100)
+OK    may-ngoai-internet -> may-tinh-chi-nhanh (192.168.30.100)
+OK    may-ngoai-internet -> may-chu-web (192.168.20.10)
+OK    may-ngoai-internet -> may-chu-dns (192.168.20.53)
+Ma tran ping: 20/20 chieu dat
+traceroute 192.168.20.10: 192.168.30.1 10.0.0.5 192.168.20.10  (ky vong: 192.168.30.1 10.0.0.5 192.168.20.10)
+traceroute 198.51.100.10: 192.168.30.1 10.0.0.10 203.0.113.1 198.51.100.10  (ky vong: 192.168.30.1 10.0.0.10 203.0.113.1 198.51.100.10)
+=> TC16: PASS – ping 20/20 chieu; traceroute chi nhanh -> web qua router-tru-so, -> Internet qua router-bien

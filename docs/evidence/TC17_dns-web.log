@@ -1,0 +1,34 @@
+# TC17 – DNS va HTTP: phan giai web.congty.lab, tai trang, ten khong ton tai tra NXDOMAIN
+# thoi diem: 2026-12-18T13:31:23+00:00 | commit: 689b6c1 | containerlab: 0.82.0
+
+$ docker exec may-tinh-chi-nhanh dig @192.168.20.53 web.congty.lab +short
+192.168.20.10
+
+$ docker exec may-tinh-chi-nhanh dig @192.168.20.53 www.congty.lab +short
+web.congty.lab.
+192.168.20.10
+
+; <<>> DiG 9.20.23 <<>> @192.168.20.53 khongco.congty.lab
+; (1 server found)
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 28502
+;; flags: qr aa rd; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1
+;; WARNING: recursion requested but not available
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 1232
+; COOKIE: d85dbd5bdbba82ce010000006b2535ab78e74029e17b7734 (good)
+;; QUESTION SECTION:
+;khongco.congty.lab.		IN	A
+
+;; AUTHORITY SECTION:
+congty.lab.		300	IN	SOA	ns1.congty.lab. admin.congty.lab. 2026111701 3600 600 86400 300
+
+;; Query time: 0 msec
+;; SERVER: 192.168.20.53#53(192.168.20.53) (UDP)
+;; WHEN: Fri Dec 18 13:31:23 UTC 2026
+;; MSG SIZE  rcvd: 121
+
+curl http://web.congty.lab tu may-tinh-chi-nhanh -> HTTP 200
+=> TC17: PASS – web.congty.lab = 192.168.20.10; HTTP 200; ten la -> NXDOMAIN

@@ -1,0 +1,44 @@
+# TC23 – Bat goi tin OSPF, BGP, DNS, HTTP tren cac day cua lab
+# thoi diem: 2026-12-18T14:05:05+00:00 | commit: 689b6c1 | containerlab: 0.82.0
+
+== TC23_ospf.pcap (router-tru-so eth2, loc: proto 89)
+14:05:05.547548 IP 10.0.0.6 > 224.0.0.5: OSPFv2, LS-Update, length 124
+14:05:06.550234 IP 10.0.0.5 > 224.0.0.5: OSPFv2, LS-Ack, length 44
+14:05:08.714686 IP 10.0.0.5 > 224.0.0.5: OSPFv2, Hello, length 48
+14:05:08.716841 IP 10.0.0.6 > 224.0.0.5: OSPFv2, Hello, length 48
+14:05:18.717318 IP 10.0.0.5 > 224.0.0.5: OSPFv2, Hello, length 48
+14:05:18.717616 IP 10.0.0.6 > 224.0.0.5: OSPFv2, Hello, length 48
+14:05:28.717720 IP 10.0.0.5 > 224.0.0.5: OSPFv2, Hello, length 48
+14:05:28.717978 IP 10.0.0.6 > 224.0.0.5: OSPFv2, Hello, length 48
+so goi: 8
+
+== TC23_bgp.pcap (router-bien eth3, loc: tcp port 179)
+14:05:32.596343 IP 203.0.113.2.43782 > 203.0.113.1.179: Flags [P.], seq 3143073472:3143073495, ack 875126618, win 442, options [nop,nop,TS val 3338734118 ecr 1490163270], length 23: BGP
+14:05:32.596562 IP 203.0.113.1.179 > 203.0.113.2.43782: Flags [.], ack 23, win 443, options [nop,nop,TS val 1490166575 ecr 3338734118], length 0
+14:05:32.596835 IP 203.0.113.1.179 > 203.0.113.2.43782: Flags [F.], seq 1, ack 23, win 443, options [nop,nop,TS val 1490166575 ecr 3338734118], length 0
+14:05:32.598200 IP 203.0.113.2.43782 > 203.0.113.1.179: Flags [F.], seq 23, ack 2, win 442, options [nop,nop,TS val 3338734119 ecr 1490166575], length 0
+14:05:32.598246 IP 203.0.113.1.179 > 203.0.113.2.43782: Flags [.], ack 24, win 443, options [nop,nop,TS val 1490166576 ecr 3338734119], length 0
+14:05:34.608142 IP 203.0.113.1.42410 > 203.0.113.2.179: Flags [S], seq 892664009, win 56760, options [mss 9460,sackOK,TS val 1490168586 ecr 0,nop,wscale 7], length 0
+14:05:34.608164 IP 203.0.113.2.179 > 203.0.113.1.42410: Flags [S.], seq 644405624, ack 892664010, win 56688, options [mss 9460,sackOK,TS val 3338736129 ecr 1490168586,nop,wscale 7], length 0
+14:05:34.608177 IP 203.0.113.1.42410 > 203.0.113.2.179: Flags [.], ack 1, win 444, options [nop,nop,TS val 1490168586 ecr 3338736129], length 0
+14:05:34.608490 IP 203.0.113.1.42410 > 203.0.113.2.179: Flags [P.], seq 1:113, ack 1, win 444, options [nop,nop,TS val 1490168587 ecr 3338736129], length 112: BGP
+14:05:34.608498 IP 203.0.113.2.179 > 203.0.113.1.42410: Flags [.], ack 113, win 442, options [nop,nop,TS val 3338736130 ecr 1490168587], length 0
+14:05:34.608822 IP 203.0.113.2.179 > 203.0.113.1.42410: Flags [P.], seq 1:109, ack 113, win 442, options [nop,nop,TS val 3338736130 ecr 1490168587], length 108: BGP
+14:05:34.608852 IP 203.0.113.1.42410 > 203.0.113.2.179: Flags [.], ack 109, win 444, options [nop,nop,TS val 1490168587 ecr 3338736130], length 0
+so goi: 26
+
+== TC23_dns-http.pcap (router-tru-so eth4, loc: port 53 or port 80)
+14:05:52.705301 IP 192.168.30.100.57702 > 192.168.20.53.53: 7368+ [1au] A? web.congty.lab. (55)
+14:05:52.705550 IP 192.168.20.53.53 > 192.168.30.100.57702: 7368*- 1/0/1 A 192.168.20.10 (87)
+14:05:52.788675 IP 192.168.30.100.45084 > 192.168.20.53.53: 62155+ [1au] AAAA? web.congty.lab. (55)
+14:05:52.788765 IP 192.168.30.100.45084 > 192.168.20.53.53: 45533+ [1au] A? web.congty.lab. (55)
+14:05:52.788930 IP 192.168.20.53.53 > 192.168.30.100.45084: 62155*- 0/1/1 (117)
+14:05:52.788972 IP 192.168.20.53.53 > 192.168.30.100.45084: 45533*- 1/0/1 A 192.168.20.10 (87)
+14:05:52.789151 IP 192.168.30.100.47724 > 192.168.20.10.80: Flags [S], seq 1448915365, win 56760, options [mss 9460,sackOK,TS val 3646363838 ecr 0,nop,wscale 7], length 0
+14:05:52.789174 IP 192.168.20.10.80 > 192.168.30.100.47724: Flags [S.], seq 3082648486, ack 1448915366, win 56688, options [mss 9460,sackOK,TS val 3767101350 ecr 3646363838,nop,wscale 7], length 0
+14:05:52.789192 IP 192.168.30.100.47724 > 192.168.20.10.80: Flags [.], ack 1, win 444, options [nop,nop,TS val 3646363838 ecr 3767101350], length 0
+14:05:52.789328 IP 192.168.30.100.47724 > 192.168.20.10.80: Flags [P.], seq 1:79, ack 1, win 444, options [nop,nop,TS val 3646363839 ecr 3767101350], length 78: HTTP: GET / HTTP/1.1
+14:05:52.789336 IP 192.168.20.10.80 > 192.168.30.100.47724: Flags [.], ack 79, win 443, options [nop,nop,TS val 3767101351 ecr 3646363839], length 0
+14:05:52.789501 IP 192.168.20.10.80 > 192.168.30.100.47724: Flags [P.], seq 1:177, ack 79, win 443, options [nop,nop,TS val 3767101351 ecr 3646363839], length 176: HTTP: HTTP/1.1 200 OK
+so goi: 24
+=> TC23: PASS – pcap co OSPF Hello, phien BGP (TCP 179), truy van DNS web.congty.lab va HTTP GET

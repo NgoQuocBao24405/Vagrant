@@ -1,0 +1,36 @@
+# TC25 – Tai lap: 3 chu ky go lab -> dung lab -> kiem thu chuc nang
+# thoi diem: 2026-12-18T13:43:08+00:00 | commit: 689b6c1 | containerlab: 0.82.0
+
+## Chu ky 1
+  dung-lab + hoi tu OSPF/BGP: 20.4 s (exit 0)
+=> TC17: PASS – web.congty.lab = 192.168.20.10; HTTP 200; ten la -> NXDOMAIN
+# Tong ket kiem thu chuc nang (2026-12-18T13:45:42+00:00, commit 689b6c1)
+PASS  TC13  3 router x 2 lang gieng Full; router-chi-nhanh co N IA 192.168.10/20.0 va N E2 0.0.0.0/0
+PASS  TC14  Established; router-bien nhan 0.0.0.0/0 + 198.51.100.0/24; router-nha-mang nhan dung 3 LAN
+FAIL  TC16  ping 17/20 chieu; traceroute chi nhanh -> web qua router-tru-so, -> Internet qua router-bien
+PASS  TC17  web.congty.lab = 192.168.20.10; HTTP 200; ten la -> NXDOMAIN
+----
+1 muc FAIL
+
+## Chu ky 2
+  dung-lab + hoi tu OSPF/BGP: 20.0 s (exit 0)
+=> TC17: PASS – web.congty.lab = 192.168.20.10; HTTP 200; ten la -> NXDOMAIN
+# Tong ket kiem thu chuc nang (2026-12-18T13:46:49+00:00, commit 689b6c1)
+PASS  TC13  3 router x 2 lang gieng Full; router-chi-nhanh co N IA 192.168.10/20.0 va N E2 0.0.0.0/0
+PASS  TC14  Established; router-bien nhan 0.0.0.0/0 + 198.51.100.0/24; router-nha-mang nhan dung 3 LAN
+PASS  TC16  ping 20/20 chieu; traceroute chi nhanh -> web qua router-tru-so, -> Internet qua router-bien
+PASS  TC17  web.congty.lab = 192.168.20.10; HTTP 200; ten la -> NXDOMAIN
+----
+TAT CA PASS
+
+## Chu ky 3
+  dung-lab + hoi tu OSPF/BGP: 19.9 s (exit 0)
+=> TC17: PASS – web.congty.lab = 192.168.20.10; HTTP 200; ten la -> NXDOMAIN
+# Tong ket kiem thu chuc nang (2026-12-18T13:47:56+00:00, commit 689b6c1)
+PASS  TC13  3 router x 2 lang gieng Full; router-chi-nhanh co N IA 192.168.10/20.0 va N E2 0.0.0.0/0
+PASS  TC14  Established; router-bien nhan 0.0.0.0/0 + 198.51.100.0/24; router-nha-mang nhan dung 3 LAN
+PASS  TC16  ping 20/20 chieu; traceroute chi nhanh -> web qua router-tru-so, -> Internet qua router-bien
+PASS  TC17  web.congty.lab = 192.168.20.10; HTTP 200; ten la -> NXDOMAIN
+----
+TAT CA PASS
+=> TC25: FAIL – 2/3 chu ky dat 100%; thoi gian dung lab den hoi tu <= 180 s (NFR02, NFR04)
