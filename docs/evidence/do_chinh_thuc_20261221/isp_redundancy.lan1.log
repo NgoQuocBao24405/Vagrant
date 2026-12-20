@@ -1,0 +1,64 @@
+# TC31 – Hai nha mang: 2 phien eBGP Established, nha mang 1 la duong chinh (local-pref 200, prepend sang nha mang 2)
+# thoi diem: 2026-12-20T18:19:52+00:00 | commit: 753ecbf | containerlab: 0.82.0
+
+$ docker exec router_bien vtysh -c show bgp summary
+
+IPv4 Unicast Summary:
+BGP router identifier 10.255.0.3, local AS number 65001 VRF default vrf-id 0
+BGP table version 41
+RIB entries 8, using 1280 bytes of memory
+Peers 2, using 46 KiB of memory
+
+Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
+203.0.113.1     4      65000        59        46       41    0    0 00:02:28            2        6 router_nha_mang
+203.0.113.5     4      65002        24        23       41    0    0 00:03:18            2        6 router_nha_mang_2
+
+Total number of neighbors 2
+router_bien: 2 phien Established (ky vong 2)
+
+$ docker exec router_bien vtysh -c show bgp ipv4 unicast 198.51.100.0/24
+BGP routing table entry for 198.51.100.0/24, version 41
+Paths: (2 available, best #1, table default)
+  Not advertised to any peer
+  65000
+    203.0.113.1 from 203.0.113.1 (10.255.0.4)
+      Origin IGP, metric 0, localpref 200, valid, external, best (Local Pref)
+      Last update: Sun Dec 20 18:17:26 2026
+  65002 65000
+    203.0.113.5 from 203.0.113.5 (10.255.0.6)
+      Origin IGP, valid, external
+      Last update: Sun Dec 20 18:16:35 2026
+duong tot nhat toi 198.51.100.0/24: 203.0.113.1 200 (ky vong 203.0.113.1 200)
+
+$ docker exec router_nha_mang_2 vtysh -c show bgp ipv4 unicast 192.168.20.0/24
+BGP routing table entry for 192.168.20.0/24, version 53
+Paths: (2 available, best #1, table default)
+  Advertised to peers:
+  203.0.113.9
+  65000 65001
+    203.0.113.9 from 203.0.113.9 (10.255.0.4)
+      Origin IGP, valid, external, best (AS Path)
+      Last update: Sun Dec 20 18:17:27 2026
+  65001 65001 65001 65001
+    203.0.113.6 from 203.0.113.6 (10.255.0.3)
+      Origin IGP, metric 0, valid, external
+      Last update: Sun Dec 20 18:16:49 2026
+nha mang 2 chon duong ve cong ty qua AS-path: 65000 65001 (ky vong 65000 65001 – vong qua nha mang 1)
+traceroute chi nhanh -> Internet: 192.168.30.1 10.0.0.10 203.0.113.1 198.51.100.10 
+=> TC31: PASS – 2 phien Established; ra Internet qua nha mang 1 (local-pref 200); chieu ve uu tien nha mang 1 (prepend)
+# TC32 – Su co nha mang 1: rut day router_bien eth3, luu luong tu chuyen sang nha mang 2 roi quay ve
+# thoi diem: 2026-12-20T18:19:53+00:00 | commit: 753ecbf | containerlab: 0.82.0
+18:19:58 rut day nha mang 1 (router_bien eth3 down)
+18:19:58 router_bien da chuyen sang nha mang 2 (203.0.113.5)
+traceroute khi su co: 192.168.30.1 10.0.0.10 203.0.113.5 203.0.113.9 198.51.100.10 
+OK    chi nhanh 2 van ra Internet
+18:20:13 cam lai day nha mang 1
+18:20:16 da quay ve nha mang 1
+ping may_tinh_chi_nhanh -> Internet moi 0,2 s: gui 300, nhan 225, gian doan dai nhat 13.8 s
+traceroute sau khi cam lai: 192.168.30.1 10.0.0.10 203.0.113.1 198.51.100.10 
+=> TC32: PASS – rut day nha mang 1 -> tu chuyen nha mang 2 (gian doan 13.8 s); cam lai -> quay ve nha mang 1
+# Tong ket hai nha mang (2026-12-20T18:27:04+00:00, commit 753ecbf)
+PASS  TC31  2 phien Established; ra Internet qua nha mang 1 (local-pref 200); chieu ve uu tien nha mang 1 (prepend)
+PASS  TC32  rut day nha mang 1 -> tu chuyen nha mang 2 (gian doan 13.8 s); cam lai -> quay ve nha mang 1
+----
+TAT CA PASS

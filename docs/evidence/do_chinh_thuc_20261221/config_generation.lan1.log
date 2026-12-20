@@ -1,0 +1,67 @@
+# TC28 – Bo sinh cau hinh tu network/viqora.yml: kiem tra du lieu, noi dung sinh ra, khong lech repo
+# thoi diem: 2026-12-20T18:27:05+00:00 | commit: 753ecbf | containerlab: 0.82.0
+
+$ python3 -m unittest -v tests/test_generate_configs.py
+test_check_khong_lech (tests.test_generate_configs.TestKhongLechVoiRepo.test_check_khong_lech) ... ok
+test_du_lieu_that_khong_co_loi (tests.test_generate_configs.TestModelHopLe.test_du_lieu_that_khong_co_loi) ... ok
+test_moi_lien_ket_hai_dau_cung_mot_mang (tests.test_generate_configs.TestModelHopLe.test_moi_lien_ket_hai_dau_cung_mot_mang) ... ok
+test_router_id_va_loopback_khong_trung (tests.test_generate_configs.TestModelHopLe.test_router_id_va_loopback_khong_trung) ... ok
+test_ten_thiet_bi_dung_dau_gach_duoi (tests.test_generate_configs.TestModelHopLe.test_ten_thiet_bi_dung_dau_gach_duoi) ... ok
+test_vlan_tru_so_du_ba_phong_ban (tests.test_generate_configs.TestModelHopLe.test_vlan_tru_so_du_ba_phong_ban) ... ok
+test_co_du_cac_tep (tests.test_generate_configs.TestNoiDungSinhRa.test_co_du_cac_tep) ... ok
+test_nha_mang_1_uu_tien_local_preference (tests.test_generate_configs.TestNoiDungSinhRa.test_nha_mang_1_uu_tien_local_preference) ... ok
+test_ospf_area2_la_stub_o_ca_hai_dau (tests.test_generate_configs.TestNoiDungSinhRa.test_ospf_area2_la_stub_o_ca_hai_dau) ... ok
+test_packet_tracer_dung_cu_phap_cisco (tests.test_generate_configs.TestNoiDungSinhRa.test_packet_tracer_dung_cu_phap_cisco) ... ok
+test_subinterface_vlan_tren_router_tru_so (tests.test_generate_configs.TestNoiDungSinhRa.test_subinterface_vlan_tren_router_tru_so) ... ok
+test_zone_dns_co_ten_moi_thiet_bi (tests.test_generate_configs.TestNoiDungSinhRa.test_zone_dns_co_ten_moi_thiet_bi) ... ok
+test_hai_dau_khac_mang (tests.test_generate_configs.TestPhatHienLoi.test_hai_dau_khac_mang) ... ok
+test_lien_ket_toi_thiet_bi_khong_ton_tai (tests.test_generate_configs.TestPhatHienLoi.test_lien_ket_toi_thiet_bi_khong_ton_tai) ... ok
+test_mot_cong_noi_hai_day (tests.test_generate_configs.TestPhatHienLoi.test_mot_cong_noi_hai_day) ... ok
+test_trung_dia_chi_ip (tests.test_generate_configs.TestPhatHienLoi.test_trung_dia_chi_ip) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.511s
+
+OK
+
+$ python3 scripts/generate_configs.py --check
+KHOP: 16 file dung bang du lieu network/viqora.yml
+=> TC28: PASS – unittest bo sinh cau hinh + --check khong lech
+# TC33 – Cau hinh dang chay tren router khop cau hinh sinh ra; sua tay bi phat hien
+# thoi diem: 2026-12-20T18:27:05+00:00 | commit: 753ecbf | containerlab: 0.82.0
+
+$ ./scripts/backup_router_configs.sh
+KHOP  router_bien: cau hinh dang chay = cau hinh chuan
+KHOP  router_chi_nhanh: cau hinh dang chay = cau hinh chuan
+KHOP  router_chi_nhanh_2: cau hinh dang chay = cau hinh chuan
+KHOP  router_nha_mang: cau hinh dang chay = cau hinh chuan
+KHOP  router_nha_mang_2: cau hinh dang chay = cau hinh chuan
+KHOP  router_tru_so: cau hinh dang chay = cau hinh chuan
+Da sao luu vao backups/ (0 router lech).
+
+Gia lap quan tri vien sua tay: doi ip ospf cost eth1 cua router_chi_nhanh 10 -> 50
+
+$ ./scripts/backup_router_configs.sh
+KHOP  router_bien: cau hinh dang chay = cau hinh chuan
+LECH  router_chi_nhanh: cau hinh dang chay khac cau hinh chuan:
+        @@ -8,7 +8,7 @@
+         interface eth1
+          description day_tru_so_chi_nhanh toi router_tru_so eth2
+          ip address 10.0.0.6/30
+        - ip ospf cost 10
+        + ip ospf cost 50
+          ip ospf network point-to-point
+         exit
+         !
+KHOP  router_chi_nhanh_2: cau hinh dang chay = cau hinh chuan
+KHOP  router_nha_mang: cau hinh dang chay = cau hinh chuan
+KHOP  router_nha_mang_2: cau hinh dang chay = cau hinh chuan
+KHOP  router_tru_so: cau hinh dang chay = cau hinh chuan
+Da sao luu vao backups/ (1 router lech).
+Tra lai cost 10
+=> TC33: PASS – moi router khop cau hinh sinh ra; sua tay cost 50 tren router_chi_nhanh bi phat hien; tra lai thi khop
+# Tong ket cau hinh duoi dang ma (2026-12-20T18:27:09+00:00, commit 753ecbf)
+PASS  TC28  unittest bo sinh cau hinh + --check khong lech
+PASS  TC33  moi router khop cau hinh sinh ra; sua tay cost 50 tren router_chi_nhanh bi phat hien; tra lai thi khop
+----
+TAT CA PASS

@@ -1,0 +1,36 @@
+# TC15 – Go route-map tren router_nha_mang: FRR khong nhan, khong gui tuyen eBGP (Policy)
+# thoi diem: 2026-12-20T18:17:15+00:00 | commit: 753ecbf | containerlab: 0.82.0
+
+$ docker exec router_nha_mang vtysh -c conf t -c router bgp 65000 -c address-family ipv4 unicast -c no neighbor 203.0.113.2 route-map RM_KHACH_VIQORA_IN in -c no neighbor 203.0.113.2 route-map RM_KHACH_VIQORA_OUT out -c end -c clear bgp 203.0.113.2
+
+$ docker exec router_nha_mang vtysh -c show bgp summary
+
+IPv4 Unicast Summary:
+BGP router identifier 10.255.0.4, local AS number 65000 VRF default vrf-id 0
+BGP table version 49
+RIB entries 7, using 1120 bytes of memory
+Peers 2, using 46 KiB of memory
+
+Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
+203.0.113.2     4      65001        32        43       49    0    0 00:00:05     (Policy) (Policy) router_bien AS65001
+203.0.113.10    4      65002        26        24       49    0    0 00:15:14            6        7 router_nha_mang_2
+
+Total number of neighbors 2
+router_bien: so duong toi 198.51.100.0/24 hoc tu nha mang 1 = 0 (ky vong 0)
+
+$ docker exec router_nha_mang vtysh -c conf t -c router bgp 65000 -c address-family ipv4 unicast -c neighbor 203.0.113.2 route-map RM_KHACH_VIQORA_IN in -c neighbor 203.0.113.2 route-map RM_KHACH_VIQORA_OUT out -c end -c clear bgp 203.0.113.2
+
+$ docker exec router_nha_mang vtysh -c show bgp summary
+
+IPv4 Unicast Summary:
+BGP router identifier 10.255.0.4, local AS number 65000 VRF default vrf-id 0
+BGP table version 55
+RIB entries 7, using 1120 bytes of memory
+Peers 2, using 46 KiB of memory
+
+Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
+203.0.113.2     4      65001        37        50       55    0    0 00:00:02            6        2 router_bien AS65001
+203.0.113.10    4      65002        27        25       55    0    0 00:15:18            0        7 router_nha_mang_2
+
+Total number of neighbors 2
+=> TC15: PASS – khong route-map -> (Policy), khong trao doi tuyen; khoi phuc route-map -> trao doi lai binh thuong

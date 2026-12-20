@@ -1,0 +1,7 @@
+port              vlan-id  
+eth1              10
+                  11
+                  12
+eth2              10 PVID Egress Untagged
+eth3              11 PVID Egress Untagged
+eth4              12 PVID Egress Untagged

@@ -1,0 +1,28 @@
+# TC29 – VLAN 802.1Q o tru so: trunk, access, cach ly lop 2, dinh tuyen lien VLAN
+# thoi diem: 2026-12-20T18:19:26+00:00 | commit: 753ecbf | containerlab: 0.82.0
+
+$ docker exec switch_tru_so bridge vlan show
+port              vlan-id  
+eth1              10
+                  11
+                  12
+eth2              10 PVID Egress Untagged
+eth3              11 PVID Egress Untagged
+eth4              12 PVID Egress Untagged
+switch_tru_so eth1: VLAN [10 11 12 ] (ky vong [10 11 12 ])
+switch_tru_so eth2: VLAN [10P ] (ky vong [10P ])
+switch_tru_so eth3: VLAN [11P ] (ky vong [11P ])
+switch_tru_so eth4: VLAN [12P ] (ky vong [12P ])
+OK    may_ke_toan -> gateway 192.168.10.1
+OK    may_kinh_doanh -> gateway 192.168.11.1
+OK    may_ky_thuat -> gateway 192.168.12.1
+arping may_ke_toan -> may_kinh_doanh (192.168.11.100): 0 tra loi (ky vong 0)
+arping may_ke_toan -> may_ky_thuat (192.168.12.100): 0 tra loi (ky vong 0)
+arping may_kinh_doanh -> may_ky_thuat (192.168.12.100): 0 tra loi (ky vong 0)
+OK    ping may_ke_toan -> may_kinh_doanh
+traceroute may_ke_toan -> may_kinh_doanh: 192.168.10.1 192.168.11.100 
+OK    ping may_kinh_doanh -> may_ky_thuat
+traceroute may_kinh_doanh -> may_ky_thuat: 192.168.11.1 192.168.12.100 
+OK    ping may_ky_thuat -> may_ke_toan
+traceroute may_ky_thuat -> may_ke_toan: 192.168.12.1 192.168.10.100 
+=> TC29: PASS – trunk 10/11/12, access dung VLAN; khac VLAN khong ARP duoc nhau; lien VLAN qua router_tru_so

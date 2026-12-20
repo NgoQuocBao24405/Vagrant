@@ -1,0 +1,4 @@
+# Tong ket suy giam lien ket (2026-12-20T18:53:41+00:00, commit 753ecbf)
+PASS  TC22  RTT tang ~50 ms (0.069 -> 52.594); mat goi 1% (~5%); thong luong 11130.3 -> 0.94 Mbit/s
+----
+TAT CA PASS

@@ -1,0 +1,36 @@
+# TC25 – Tai lap: 3 chu ky go lab -> dung lab -> kiem thu chuc nang
+# thoi diem: 2026-12-20T19:21:52+00:00 | commit: 753ecbf | containerlab: 0.82.0
+
+## Chu ky 1
+  dung-lab + hoi tu OSPF/BGP: 22.8 s (exit 0)
+=> TC17: FAIL – web.viqora.lab = 192.168.20.10; HTTP 200; ten la -> NXDOMAIN
+# Tong ket kiem thu chuc nang (2026-12-20T19:29:36+00:00, commit 753ecbf)
+PASS  TC13  router_tru_so 3, router_chi_nhanh 2, router_bien 2, router_chi_nhanh_2 1 lang gieng Full; router_chi_nhanh co N IA 192.168.10/20.0 va N E2 0.0.0.0/0
+PASS  TC14  Established; router_bien nhan 0.0.0.0/0 + 198.51.100.0/24; router_nha_mang nhan dung 6 mang noi bo
+FAIL  TC16  ping 56/56 chieu; traceroute chi nhanh -> web qua router_tru_so, -> Internet qua router_bien
+FAIL  TC17  web.viqora.lab = 192.168.20.10; HTTP 200; ten la -> NXDOMAIN
+----
+2 muc FAIL
+
+## Chu ky 2
+  dung-lab + hoi tu OSPF/BGP: 22.4 s (exit 0)
+=> TC17: PASS – web.viqora.lab = 192.168.20.10; HTTP 200; ten la -> NXDOMAIN
+# Tong ket kiem thu chuc nang (2026-12-20T19:32:03+00:00, commit 753ecbf)
+PASS  TC13  router_tru_so 3, router_chi_nhanh 2, router_bien 2, router_chi_nhanh_2 1 lang gieng Full; router_chi_nhanh co N IA 192.168.10/20.0 va N E2 0.0.0.0/0
+PASS  TC14  Established; router_bien nhan 0.0.0.0/0 + 198.51.100.0/24; router_nha_mang nhan dung 6 mang noi bo
+PASS  TC16  ping 56/56 chieu; traceroute chi nhanh -> web qua router_tru_so, -> Internet qua router_bien
+PASS  TC17  web.viqora.lab = 192.168.20.10; HTTP 200; ten la -> NXDOMAIN
+----
+TAT CA PASS
+
+## Chu ky 3
+  dung-lab + hoi tu OSPF/BGP: 22.9 s (exit 0)
+=> TC17: PASS – web.viqora.lab = 192.168.20.10; HTTP 200; ten la -> NXDOMAIN
+# Tong ket kiem thu chuc nang (2026-12-20T19:35:17+00:00, commit 753ecbf)
+PASS  TC13  router_tru_so 3, router_chi_nhanh 2, router_bien 2, router_chi_nhanh_2 1 lang gieng Full; router_chi_nhanh co N IA 192.168.10/20.0 va N E2 0.0.0.0/0
+PASS  TC14  Established; router_bien nhan 0.0.0.0/0 + 198.51.100.0/24; router_nha_mang nhan dung 6 mang noi bo
+FAIL  TC16  ping 53/56 chieu; traceroute chi nhanh -> web qua router_tru_so, -> Internet qua router_bien
+PASS  TC17  web.viqora.lab = 192.168.20.10; HTTP 200; ten la -> NXDOMAIN
+----
+1 muc FAIL
+=> TC25: FAIL – 1/3 chu ky dat 100%; thoi gian dung lab den hoi tu <= 180 s (NFR02, NFR04)

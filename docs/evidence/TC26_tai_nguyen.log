@@ -1,0 +1,32 @@
+# TC26 – Tai nguyen: RAM/CPU cac container lab va may ao
+# thoi diem: 2026-12-20T19:35:17+00:00 | commit: 753ecbf | containerlab: 0.82.0
+
+$ docker stats --no-stream --format table {{.Name}}\t{{.MemUsage}}\t{{.CPUPerc}}
+NAME                    MEM USAGE / LIMIT     CPU %
+router_chi_nhanh        19.79MiB / 5.784GiB   0.01%
+switch_tru_so           8.168MiB / 5.784GiB   0.00%
+router_bien             29.08MiB / 5.784GiB   0.01%
+router_nha_mang_2       24.77MiB / 5.784GiB   0.02%
+router_chi_nhanh_2      19.66MiB / 5.784GiB   0.01%
+router_tru_so           20.17MiB / 5.784GiB   0.01%
+router_nha_mang         24.75MiB / 5.784GiB   0.01%
+may_tinh_chi_nhanh      8.203MiB / 5.784GiB   0.00%
+may_ngoai_internet      8.801MiB / 5.784GiB   0.00%
+may_ky_thuat            8.141MiB / 5.784GiB   0.00%
+may_kinh_doanh          8.141MiB / 5.784GiB   0.00%
+may_ke_toan             8.805MiB / 5.784GiB   0.00%
+may_tinh_chi_nhanh_2    8.145MiB / 5.784GiB   0.00%
+may_chu_web             5.113MiB / 5.784GiB   0.00%
+may_chu_dns             9.441MiB / 5.784GiB   0.00%
+edgeshark-edgeshark-1   18.27MiB / 5.784GiB   0.00%
+edgeshark-gostwire-1    33.41MiB / 5.784GiB   0.00%
+Tong RAM cac container lab: 211 MiB
+
+$ free -m
+               total        used        free      shared  buff/cache   available
+Mem:            5923         828        4504           2         848        5095
+Swap:           2971           0        2971
+
+$ nproc
+4
+=> TC26: PASS – tong RAM container lab 211 MiB (chi tieu <= 3072 MiB, NFR03)

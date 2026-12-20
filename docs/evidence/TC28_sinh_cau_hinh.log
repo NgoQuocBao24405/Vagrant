@@ -1,0 +1,29 @@
+# TC28 – Bo sinh cau hinh tu network/viqora.yml: kiem tra du lieu, noi dung sinh ra, khong lech repo
+# thoi diem: 2026-12-20T18:27:05+00:00 | commit: 753ecbf | containerlab: 0.82.0
+
+$ python3 -m unittest -v tests/test_generate_configs.py
+test_check_khong_lech (tests.test_generate_configs.TestKhongLechVoiRepo.test_check_khong_lech) ... ok
+test_du_lieu_that_khong_co_loi (tests.test_generate_configs.TestModelHopLe.test_du_lieu_that_khong_co_loi) ... ok
+test_moi_lien_ket_hai_dau_cung_mot_mang (tests.test_generate_configs.TestModelHopLe.test_moi_lien_ket_hai_dau_cung_mot_mang) ... ok
+test_router_id_va_loopback_khong_trung (tests.test_generate_configs.TestModelHopLe.test_router_id_va_loopback_khong_trung) ... ok
+test_ten_thiet_bi_dung_dau_gach_duoi (tests.test_generate_configs.TestModelHopLe.test_ten_thiet_bi_dung_dau_gach_duoi) ... ok
+test_vlan_tru_so_du_ba_phong_ban (tests.test_generate_configs.TestModelHopLe.test_vlan_tru_so_du_ba_phong_ban) ... ok
+test_co_du_cac_tep (tests.test_generate_configs.TestNoiDungSinhRa.test_co_du_cac_tep) ... ok
+test_nha_mang_1_uu_tien_local_preference (tests.test_generate_configs.TestNoiDungSinhRa.test_nha_mang_1_uu_tien_local_preference) ... ok
+test_ospf_area2_la_stub_o_ca_hai_dau (tests.test_generate_configs.TestNoiDungSinhRa.test_ospf_area2_la_stub_o_ca_hai_dau) ... ok
+test_packet_tracer_dung_cu_phap_cisco (tests.test_generate_configs.TestNoiDungSinhRa.test_packet_tracer_dung_cu_phap_cisco) ... ok
+test_subinterface_vlan_tren_router_tru_so (tests.test_generate_configs.TestNoiDungSinhRa.test_subinterface_vlan_tren_router_tru_so) ... ok
+test_zone_dns_co_ten_moi_thiet_bi (tests.test_generate_configs.TestNoiDungSinhRa.test_zone_dns_co_ten_moi_thiet_bi) ... ok
+test_hai_dau_khac_mang (tests.test_generate_configs.TestPhatHienLoi.test_hai_dau_khac_mang) ... ok
+test_lien_ket_toi_thiet_bi_khong_ton_tai (tests.test_generate_configs.TestPhatHienLoi.test_lien_ket_toi_thiet_bi_khong_ton_tai) ... ok
+test_mot_cong_noi_hai_day (tests.test_generate_configs.TestPhatHienLoi.test_mot_cong_noi_hai_day) ... ok
+test_trung_dia_chi_ip (tests.test_generate_configs.TestPhatHienLoi.test_trung_dia_chi_ip) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.511s
+
+OK
+
+$ python3 scripts/generate_configs.py --check
+KHOP: 16 file dung bang du lieu network/viqora.yml
+=> TC28: PASS – unittest bo sinh cau hinh + --check khong lech

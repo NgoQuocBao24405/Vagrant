@@ -1,0 +1,5 @@
+# Tong ket hai nha mang (2026-12-20T18:27:04+00:00, commit 753ecbf)
+PASS  TC31  2 phien Established; ra Internet qua nha mang 1 (local-pref 200); chieu ve uu tien nha mang 1 (prepend)
+PASS  TC32  rut day nha mang 1 -> tu chuyen nha mang 2 (gian doan 13.8 s); cam lai -> quay ve nha mang 1
+----
+TAT CA PASS

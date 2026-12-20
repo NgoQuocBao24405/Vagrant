@@ -1,9 +1,9 @@
-# W6 tổng kết (2026-11-16T16:46:49+00:00)
-PASS  TC10  validate so-do-mang-congty.clab.yml không lỗi
+# W6 tổng kết (2026-12-20T18:02:18+00:00)
+PASS  TC10  validate viqora.clab.yml không lỗi
 PASS  TC11  bản có extras bị báo lỗi (exit=1)
-PASS  TC12  9 container, br-srv 3 cổng
-PASS  TC13  3 router x 2 neighbor Full; r-br thấy 192.168.10/20.0 dạng IA
-PASS  TC18  ssh port/exec/graph đều phản hồi
-PASS  TC19  description TEST-TC19 còn sau destroy/deploy
+PASS  TC12  15 container, switch_may_chu 3 cổng
+PASS  TC13  3 router x 2 neighbor Full; router_chi_nhanh thấy 192.168.10/20.0 dạng IA
+PASS  TC18  ssh port, ssh router_tru_so, exec, graph đều phản hồi
+PASS  TC19  mô tả TEST-TC19 sửa trong dữ liệu xuất hiện trên router sau khi triển khai lại; đã hoàn nguyên
 ----
 TAT CA PASS

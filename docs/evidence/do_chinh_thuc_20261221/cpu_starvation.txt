@@ -1,0 +1,4 @@
+router_tru_so 0
+router_chi_nhanh 0
+router_chi_nhanh_2 0
+router_bien 0

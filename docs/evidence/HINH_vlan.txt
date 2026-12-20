@@ -1,0 +1,9 @@
+# VLAN switch_tru_so (commit 753ecbf, do chinh thuc 21/12/2026)
+$ docker exec switch_tru_so bridge vlan show
+port              vlan-id  
+eth1              10
+                  11
+                  12
+eth2              10 PVID Egress Untagged
+eth3              11 PVID Egress Untagged
+eth4              12 PVID Egress Untagged

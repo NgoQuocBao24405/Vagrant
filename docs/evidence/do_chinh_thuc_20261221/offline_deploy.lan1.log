@@ -1,0 +1,291 @@
+# TC26 – Dung lab khi khong co Internet tu goi image offline
+# thoi diem: 2026-12-20T19:41:28+00:00 | commit: 753ecbf | containerlab: 0.82.0
+
+$ bash -c cd offline && sha256sum -c SHA256SUMS
+viqora-images.tar: OK
+SHA256 khop
+
+$ sudo ip route del default
+
+$ bash -c curl -sS -m 5 -o /dev/null https://quay.io && echo 'VAN CO INTERNET' || echo 'Da mat Internet (dung ky vong)'
+curl: (7) Failed to connect to quay.io port 443 after 757 ms: Couldn't connect to server
+Da mat Internet (dung ky vong)
+
+$ docker rmi -f quay.io/frrouting/frr:containerlab-10.7.1 nicolaka/netshoot:v0.16 viqora/web:1.0 viqora/dns:1.0
+Untagged: quay.io/frrouting/frr:containerlab-10.7.1
+Deleted: sha256:f7d98e4faa24333c1fdb638f72678111de07a7aef90566132655dbadceca86c7
+Untagged: nicolaka/netshoot:v0.16
+Deleted: sha256:b09d9b21381f47a79b3cbcb30da25266dc17186ea00ae65e99fdc51396f48e70
+Untagged: viqora/web:1.0
+Deleted: sha256:d1dd3adebdc92413845be0437756005801537d02d0c3fcaba5a0cb4a64e942a6
+Untagged: viqora/dns:1.0
+Deleted: sha256:f0c218a52f03449a847aab1537c557edf699c08c97dac7b7e77dae4e1a5a23bc
+
+$ docker load -i offline/viqora-images.tar
+Loaded image: quay.io/frrouting/frr:containerlab-10.7.1
+Loaded image: nicolaka/netshoot:v0.16
+Loaded image: viqora/web:1.0
+Loaded image: viqora/dns:1.0
+
+$ ./scripts/deploy_network.sh
+KHOP: 16 file dung bang du lieu network/viqora.yml
+19:41:56 INFO Containerlab started version=0.82.0
+19:41:56 INFO Parsing & checking topology file=viqora.clab.yml
+19:41:56 WARN Node name will not resolve via DNS name=may_chu_dns reason="name contains invalid characters such as '.' and/or '_'"
+19:41:56 WARN Node name will not resolve via DNS name=may_chu_web reason="name contains invalid characters such as '.' and/or '_'"
+19:41:56 WARN Node name will not resolve via DNS name=may_ke_toan reason="name contains invalid characters such as '.' and/or '_'"
+19:41:56 WARN Node name will not resolve via DNS name=may_kinh_doanh reason="name contains invalid characters such as '.' and/or '_'"
+19:41:56 WARN Node name will not resolve via DNS name=may_ky_thuat reason="name contains invalid characters such as '.' and/or '_'"
+19:41:56 WARN Node name will not resolve via DNS name=may_ngoai_internet reason="name contains invalid characters such as '.' and/or '_'"
+19:41:56 WARN Node name will not resolve via DNS name=may_tinh_chi_nhanh reason="name contains invalid characters such as '.' and/or '_'"
+19:41:56 WARN Node name will not resolve via DNS name=may_tinh_chi_nhanh_2 reason="name contains invalid characters such as '.' and/or '_'"
+19:41:56 WARN Node name will not resolve via DNS name=router_bien reason="name contains invalid characters such as '.' and/or '_'"
+19:41:56 WARN Node name will not resolve via DNS name=router_chi_nhanh reason="name contains invalid characters such as '.' and/or '_'"
+19:41:56 WARN Node name will not resolve via DNS name=router_chi_nhanh_2 reason="name contains invalid characters such as '.' and/or '_'"
+19:41:56 WARN Node name will not resolve via DNS name=router_nha_mang reason="name contains invalid characters such as '.' and/or '_'"
+19:41:56 WARN Node name will not resolve via DNS name=router_nha_mang_2 reason="name contains invalid characters such as '.' and/or '_'"
+19:41:56 WARN Node name will not resolve via DNS name=router_tru_so reason="name contains invalid characters such as '.' and/or '_'"
+19:41:56 WARN Node name will not resolve via DNS name=switch_tru_so reason="name contains invalid characters such as '.' and/or '_'"
+19:41:56 INFO Applying link change without node lifecycle action node=switch_may_chu change="added link"
+19:41:56 INFO Applying link change without node lifecycle action node=switch_may_chu change="added link"
+19:41:56 INFO Applying link change without node lifecycle action node=switch_may_chu change="added link"
+19:41:56 INFO Creating docker network name=clab IPv4 subnet=172.20.20.0/24 IPv6 subnet="" MTU=0
+19:41:56 INFO Creating lab directory path=/home/vagrant/clab-runtime/clab-viqora
+19:41:57 INFO Creating node node=may_chu_dns
+19:41:57 INFO Creating container name=may_chu_dns
+19:41:57 INFO Creating node node=may_tinh_chi_nhanh_2
+19:41:57 INFO Creating container name=may_tinh_chi_nhanh_2
+19:41:57 INFO Creating node node=may_chu_web
+19:41:57 INFO Creating container name=may_chu_web
+19:41:57 INFO Creating node node=router_nha_mang
+19:41:57 INFO Creating container name=router_nha_mang
+19:41:59 INFO Creating node node=router_nha_mang_2
+19:41:59 INFO Creating node node=router_tru_so
+19:41:59 INFO Creating container name=router_nha_mang_2
+19:41:59 INFO Creating container name=router_tru_so
+19:41:59 INFO Creating node node=switch_tru_so
+19:41:59 INFO Creating container name=switch_tru_so
+19:41:59 INFO Creating node node=may_ky_thuat
+19:41:59 INFO Creating container name=may_ky_thuat
+19:42:00 INFO Creating node node=may_ke_toan
+19:42:00 INFO Creating container name=may_ke_toan
+19:42:00 INFO Creating node node=may_kinh_doanh
+19:42:00 INFO Creating container name=may_kinh_doanh
+19:42:00 INFO Creating node node=may_ngoai_internet
+19:42:00 INFO Creating container name=may_ngoai_internet
+19:42:00 INFO Creating node node=may_tinh_chi_nhanh
+19:42:00 INFO Creating container name=may_tinh_chi_nhanh
+19:42:01 INFO Creating node node=router_chi_nhanh
+19:42:01 INFO Creating container name=router_chi_nhanh
+19:42:01 INFO Creating node node=router_bien
+19:42:01 INFO Creating container name=router_bien
+19:42:02 INFO Creating node node=router_chi_nhanh_2
+19:42:02 INFO Creating container name=router_chi_nhanh_2
+19:42:03 INFO Creating link link="router_bien:eth1 -- router_tru_so:eth1"
+19:42:03 INFO Created link: router_tru_so:eth1 ▪┄┄▪ router_bien:eth1
+19:42:03 INFO Creating link link="router_chi_nhanh:eth1 -- router_tru_so:eth2"
+19:42:03 INFO Created link: router_tru_so:eth2 ▪┄┄▪ router_chi_nhanh:eth1
+19:42:03 INFO Creating link link="router_bien:eth2 -- router_chi_nhanh:eth2"
+19:42:03 INFO Created link: router_chi_nhanh:eth2 ▪┄┄▪ router_bien:eth2
+19:42:03 INFO Creating link link="router_chi_nhanh_2:eth1 -- router_tru_so:eth5"
+19:42:03 INFO Created link: router_tru_so:eth5 ▪┄┄▪ router_chi_nhanh_2:eth1
+19:42:03 INFO Creating link link="router_bien:eth3 -- router_nha_mang:eth1"
+19:42:03 INFO Created link: router_bien:eth3 ▪┄┄▪ router_nha_mang:eth1
+19:42:03 INFO Creating link link="router_bien:eth4 -- router_nha_mang_2:eth1"
+19:42:03 INFO Created link: router_bien:eth4 ▪┄┄▪ router_nha_mang_2:eth1
+19:42:03 INFO Creating link link="router_nha_mang:eth3 -- router_nha_mang_2:eth2"
+19:42:03 INFO Created link: router_nha_mang:eth3 ▪┄┄▪ router_nha_mang_2:eth2
+19:42:03 INFO Creating link link="router_tru_so:eth3 -- switch_tru_so:eth1"
+19:42:03 INFO Created link: router_tru_so:eth3 ▪┄┄▪ switch_tru_so:eth1
+19:42:03 INFO Creating link link="may_ke_toan:eth1 -- switch_tru_so:eth2"
+19:42:04 INFO Created link: switch_tru_so:eth2 ▪┄┄▪ may_ke_toan:eth1
+19:42:04 INFO Creating link link="may_kinh_doanh:eth1 -- switch_tru_so:eth3"
+19:42:04 INFO Created link: switch_tru_so:eth3 ▪┄┄▪ may_kinh_doanh:eth1
+19:42:04 INFO Creating link link="may_ky_thuat:eth1 -- switch_tru_so:eth4"
+19:42:04 INFO Created link: switch_tru_so:eth4 ▪┄┄▪ may_ky_thuat:eth1
+19:42:04 INFO Creating link link="router_tru_so:eth4 -- switch_may_chu:sw_tru_so"
+19:42:04 INFO Created link: router_tru_so:eth4 ▪┄┄▪ switch_may_chu:sw_tru_so
+19:42:04 INFO Creating link link="may_chu_web:eth1 -- switch_may_chu:sw_web"
+19:42:04 INFO Created link: may_chu_web:eth1 ▪┄┄▪ switch_may_chu:sw_web
+19:42:04 INFO Creating link link="may_chu_dns:eth1 -- switch_may_chu:sw_dns"
+19:42:04 INFO Created link: may_chu_dns:eth1 ▪┄┄▪ switch_may_chu:sw_dns
+19:42:04 INFO Creating link link="may_tinh_chi_nhanh:eth1 -- router_chi_nhanh:eth3"
+19:42:04 INFO Created link: router_chi_nhanh:eth3 ▪┄┄▪ may_tinh_chi_nhanh:eth1
+19:42:04 INFO Creating link link="may_tinh_chi_nhanh_2:eth1 -- router_chi_nhanh_2:eth2"
+19:42:04 INFO Created link: router_chi_nhanh_2:eth2 ▪┄┄▪ may_tinh_chi_nhanh_2:eth1
+19:42:04 INFO Creating link link="may_ngoai_internet:eth1 -- router_nha_mang:eth2"
+19:42:04 INFO Created link: router_nha_mang:eth2 ▪┄┄▪ may_ngoai_internet:eth1
+19:42:08 INFO Executed command node=may_chu_dns command="ip link set eth1 up" stdout=""
+19:42:08 INFO Executed command node=may_chu_dns command="ip addr add 192.168.20.53/24 dev eth1" stdout=""
+19:42:08 INFO Executed command node=may_chu_dns command="ip route replace default via 192.168.20.1 dev eth1" stdout=""
+19:42:08 INFO Executed command node=may_chu_web command="ip link set eth1 up" stdout=""
+19:42:08 INFO Executed command node=may_chu_web command="ip addr add 192.168.20.10/24 dev eth1" stdout=""
+19:42:08 INFO Executed command node=may_chu_web command="ip route replace default via 192.168.20.1 dev eth1" stdout=""
+19:42:08 INFO Executed command node=may_chu_web command="ip route replace 192.168.56.0/24 via 172.20.20.1 dev eth0" stdout=""
+19:42:08 INFO Executed command node=may_ke_toan command="ip link set eth1 up" stdout=""
+19:42:08 INFO Executed command node=may_ke_toan command="ip addr add 192.168.10.100/24 dev eth1" stdout=""
+19:42:08 INFO Executed command node=may_ke_toan command="ip route replace default via 192.168.10.1 dev eth1" stdout=""
+19:42:08 INFO Executed command node=may_ke_toan command="sh -c echo 'nameserver 192.168.20.53' > /etc/resolv.conf" stdout=""
+19:42:08 INFO Executed command node=may_ke_toan command="iperf3 -s -D" stdout=""
+19:42:08 INFO Executed command node=may_kinh_doanh command="ip link set eth1 up" stdout=""
+19:42:08 INFO Executed command node=may_kinh_doanh command="ip addr add 192.168.11.100/24 dev eth1" stdout=""
+19:42:08 INFO Executed command node=may_kinh_doanh command="ip route replace default via 192.168.11.1 dev eth1" stdout=""
+19:42:08 INFO Executed command node=may_kinh_doanh command="sh -c echo 'nameserver 192.168.20.53' > /etc/resolv.conf" stdout=""
+19:42:08 INFO Executed command node=may_ky_thuat command="ip link set eth1 up" stdout=""
+19:42:08 INFO Executed command node=may_ky_thuat command="ip addr add 192.168.12.100/24 dev eth1" stdout=""
+19:42:08 INFO Executed command node=may_ky_thuat command="ip route replace default via 192.168.12.1 dev eth1" stdout=""
+19:42:08 INFO Executed command node=may_ky_thuat command="sh -c echo 'nameserver 192.168.20.53' > /etc/resolv.conf" stdout=""
+19:42:08 INFO Executed command node=may_ngoai_internet command="ip link set eth1 up" stdout=""
+19:42:08 INFO Executed command node=may_ngoai_internet command="ip addr add 198.51.100.10/24 dev eth1" stdout=""
+19:42:08 INFO Executed command node=may_ngoai_internet command="ip route replace default via 198.51.100.1 dev eth1" stdout=""
+19:42:08 INFO Executed command node=may_ngoai_internet command="iperf3 -s -D" stdout=""
+19:42:08 INFO Executed command node=may_tinh_chi_nhanh command="ip link set eth1 up" stdout=""
+19:42:08 INFO Executed command node=may_tinh_chi_nhanh command="ip addr add 192.168.30.100/24 dev eth1" stdout=""
+19:42:08 INFO Executed command node=may_tinh_chi_nhanh command="ip route replace default via 192.168.30.1 dev eth1" stdout=""
+19:42:08 INFO Executed command node=may_tinh_chi_nhanh command="sh -c echo 'nameserver 192.168.20.53' > /etc/resolv.conf" stdout=""
+19:42:08 INFO Executed command node=may_tinh_chi_nhanh_2 command="ip link set eth1 up" stdout=""
+19:42:08 INFO Executed command node=may_tinh_chi_nhanh_2 command="ip addr add 192.168.40.100/24 dev eth1" stdout=""
+19:42:08 INFO Executed command node=may_tinh_chi_nhanh_2 command="ip route replace default via 192.168.40.1 dev eth1" stdout=""
+19:42:08 INFO Executed command node=may_tinh_chi_nhanh_2 command="sh -c echo 'nameserver 192.168.20.53' > /etc/resolv.conf" stdout=""
+19:42:08 INFO Executed command node=router_tru_so command="ip link add link eth3 name eth3.10 type vlan id 10" stdout=""
+19:42:08 INFO Executed command node=router_tru_so command="ip link set eth3.10 up" stdout=""
+19:42:08 INFO Executed command node=router_tru_so command="ip link add link eth3 name eth3.11 type vlan id 11" stdout=""
+19:42:08 INFO Executed command node=router_tru_so command="ip link set eth3.11 up" stdout=""
+19:42:08 INFO Executed command node=router_tru_so command="ip link add link eth3 name eth3.12 type vlan id 12" stdout=""
+19:42:08 INFO Executed command node=router_tru_so command="ip link set eth3.12 up" stdout=""
+19:42:08 INFO Executed command node=switch_tru_so command="ip link add br0 type bridge vlan_filtering 1 vlan_default_pvid 0" stdout=""
+19:42:08 INFO Executed command node=switch_tru_so command="ip link set eth1 master br0" stdout=""
+19:42:08 INFO Executed command node=switch_tru_so command="bridge vlan add dev eth1 vid 10" stdout=""
+19:42:08 INFO Executed command node=switch_tru_so command="bridge vlan add dev eth1 vid 11" stdout=""
+19:42:08 INFO Executed command node=switch_tru_so command="bridge vlan add dev eth1 vid 12" stdout=""
+19:42:08 INFO Executed command node=switch_tru_so command="ip link set eth1 up" stdout=""
+19:42:08 INFO Executed command node=switch_tru_so command="ip link set eth2 master br0" stdout=""
+19:42:08 INFO Executed command node=switch_tru_so command="bridge vlan add dev eth2 vid 10 pvid untagged" stdout=""
+19:42:08 INFO Executed command node=switch_tru_so command="ip link set eth2 up" stdout=""
+19:42:08 INFO Executed command node=switch_tru_so command="ip link set eth3 master br0" stdout=""
+19:42:08 INFO Executed command node=switch_tru_so command="bridge vlan add dev eth3 vid 11 pvid untagged" stdout=""
+19:42:08 INFO Executed command node=switch_tru_so command="ip link set eth3 up" stdout=""
+19:42:08 INFO Executed command node=switch_tru_so command="ip link set eth4 master br0" stdout=""
+19:42:08 INFO Executed command node=switch_tru_so command="bridge vlan add dev eth4 vid 12 pvid untagged" stdout=""
+19:42:08 INFO Executed command node=switch_tru_so command="ip link set eth4 up" stdout=""
+19:42:08 INFO Executed command node=switch_tru_so command="ip link set br0 up" stdout=""
+19:42:08 INFO Adding host entries path=/etc/hosts
+19:42:09 INFO Adding SSH config for nodes path=/etc/ssh/ssh_config.d/clab-viqora.conf
+19:42:09 INFO Apply summary
+╭─────────────┬──────────────────────────────────────────────────────╮
+│    Action   │                        Details                       │
+├─────────────┼──────────────────────────────────────────────────────┤
+│ added nodes │ may_chu_dns                                          │
+│ added nodes │ may_chu_web                                          │
+│ added nodes │ may_ke_toan                                          │
+│ added nodes │ may_kinh_doanh                                       │
+│ added nodes │ may_ky_thuat                                         │
+│ added nodes │ may_ngoai_internet                                   │
+│ added nodes │ may_tinh_chi_nhanh                                   │
+│ added nodes │ may_tinh_chi_nhanh_2                                 │
+│ added nodes │ router_bien                                          │
+│ added nodes │ router_chi_nhanh                                     │
+│ added nodes │ router_chi_nhanh_2                                   │
+│ added nodes │ router_nha_mang                                      │
+│ added nodes │ router_nha_mang_2                                    │
+│ added nodes │ router_tru_so                                        │
+│ added nodes │ switch_tru_so                                        │
+│ added links │ router_bien:eth1 -- router_tru_so:eth1               │
+│ added links │ router_chi_nhanh:eth1 -- router_tru_so:eth2          │
+│ added links │ router_bien:eth2 -- router_chi_nhanh:eth2            │
+│ added links │ router_chi_nhanh_2:eth1 -- router_tru_so:eth5        │
+│ added links │ router_bien:eth3 -- router_nha_mang:eth1             │
+│ added links │ router_bien:eth4 -- router_nha_mang_2:eth1           │
+│ added links │ router_nha_mang:eth3 -- router_nha_mang_2:eth2       │
+│ added links │ router_tru_so:eth3 -- switch_tru_so:eth1             │
+│ added links │ may_ke_toan:eth1 -- switch_tru_so:eth2               │
+│ added links │ may_kinh_doanh:eth1 -- switch_tru_so:eth3            │
+│ added links │ may_ky_thuat:eth1 -- switch_tru_so:eth4              │
+│ added links │ router_tru_so:eth4 -- switch_may_chu:sw_tru_so       │
+│ added links │ may_chu_web:eth1 -- switch_may_chu:sw_web            │
+│ added links │ may_chu_dns:eth1 -- switch_may_chu:sw_dns            │
+│ added links │ may_tinh_chi_nhanh:eth1 -- router_chi_nhanh:eth3     │
+│ added links │ may_tinh_chi_nhanh_2:eth1 -- router_chi_nhanh_2:eth2 │
+│ added links │ may_ngoai_internet:eth1 -- router_nha_mang:eth2      │
+╰─────────────┴──────────────────────────────────────────────────────╯
+19:42:12 INFO Failed fetching latest version information
+[1m╭[0m[1m──────────────────────[0m[1m┬[0m[1m───────────────────────────────────────────[0m[1m┬[0m[1m────────────────────[0m[1m┬[0m[1m────────────────[0m[1m╮[0m
+[1m│[0m[1m         Name         [0m[1m│[0m[1m                 Kind/Image                [0m[1m│[0m[1m        State       [0m[1m│[0m[1m IPv4/6 Address [0m[1m│[0m
+[1m├[0m[1m──────────────────────[0m[1m┼[0m[1m───────────────────────────────────────────[0m[1m┼[0m[1m────────────────────[0m[1m┼[0m[1m────────────────[0m[1m┤[0m
+│ may_chu_dns          │ linux                                     │ running            │ 172.20.20.32   │
+│                      │ viqora/dns:1.0                            │ (health: starting) │ N/A            │
+├──────────────────────┼───────────────────────────────────────────┼────────────────────┼────────────────┤
+│ may_chu_web          │ linux                                     │ running            │ 172.20.20.31   │
+│                      │ viqora/web:1.0                            │ (healthy)          │ N/A            │
+├──────────────────────┼───────────────────────────────────────────┼────────────────────┼────────────────┤
+│ may_ke_toan          │ linux                                     │ running            │ 172.20.20.21   │
+│                      │ nicolaka/netshoot:v0.16                   │                    │ N/A            │
+├──────────────────────┼───────────────────────────────────────────┼────────────────────┼────────────────┤
+│ may_kinh_doanh       │ linux                                     │ running            │ 172.20.20.23   │
+│                      │ nicolaka/netshoot:v0.16                   │                    │ N/A            │
+├──────────────────────┼───────────────────────────────────────────┼────────────────────┼────────────────┤
+│ may_ky_thuat         │ linux                                     │ running            │ 172.20.20.24   │
+│                      │ nicolaka/netshoot:v0.16                   │                    │ N/A            │
+├──────────────────────┼───────────────────────────────────────────┼────────────────────┼────────────────┤
+│ may_ngoai_internet   │ linux                                     │ running            │ 172.20.20.41   │
+│                      │ nicolaka/netshoot:v0.16                   │                    │ N/A            │
+├──────────────────────┼───────────────────────────────────────────┼────────────────────┼────────────────┤
+│ may_tinh_chi_nhanh   │ linux                                     │ running            │ 172.20.20.22   │
+│                      │ nicolaka/netshoot:v0.16                   │                    │ N/A            │
+├──────────────────────┼───────────────────────────────────────────┼────────────────────┼────────────────┤
+│ may_tinh_chi_nhanh_2 │ linux                                     │ running            │ 172.20.20.25   │
+│                      │ nicolaka/netshoot:v0.16                   │                    │ N/A            │
+├──────────────────────┼───────────────────────────────────────────┼────────────────────┼────────────────┤
+│ router_bien          │ frr                                       │ running            │ 172.20.20.13   │
+│                      │ quay.io/frrouting/frr:containerlab-10.7.1 │                    │ N/A            │
+├──────────────────────┼───────────────────────────────────────────┼────────────────────┼────────────────┤
+│ router_chi_nhanh     │ frr                                       │ running            │ 172.20.20.12   │
+│                      │ quay.io/frrouting/frr:containerlab-10.7.1 │                    │ N/A            │
+├──────────────────────┼───────────────────────────────────────────┼────────────────────┼────────────────┤
+│ router_chi_nhanh_2   │ frr                                       │ running            │ 172.20.20.15   │
+│                      │ quay.io/frrouting/frr:containerlab-10.7.1 │                    │ N/A            │
+├──────────────────────┼───────────────────────────────────────────┼────────────────────┼────────────────┤
+│ router_nha_mang      │ frr                                       │ running            │ 172.20.20.14   │
+│                      │ quay.io/frrouting/frr:containerlab-10.7.1 │                    │ N/A            │
+├──────────────────────┼───────────────────────────────────────────┼────────────────────┼────────────────┤
+│ router_nha_mang_2    │ frr                                       │ running            │ 172.20.20.16   │
+│                      │ quay.io/frrouting/frr:containerlab-10.7.1 │                    │ N/A            │
+├──────────────────────┼───────────────────────────────────────────┼────────────────────┼────────────────┤
+│ router_tru_so        │ frr                                       │ running            │ 172.20.20.11   │
+│                      │ quay.io/frrouting/frr:containerlab-10.7.1 │                    │ N/A            │
+├──────────────────────┼───────────────────────────────────────────┼────────────────────┼────────────────┤
+│ switch_tru_so        │ linux                                     │ running            │ 172.20.20.51   │
+│                      │ nicolaka/netshoot:v0.16                   │                    │ N/A            │
+╰──────────────────────┴───────────────────────────────────────────┴────────────────────┴────────────────╯
+deploy_s=16
+Edgeshark chay o cong 5001 (bat goi tin tu VS Code)
+Web noi bo tu Windows: http://192.168.56.10:8080
+Cho OSPF hoi tu...
+OSPF hoi tu sau ~18 s
+
+$ ./tests/test_smoke.sh
+PASS  OSPF router_tru_so co 3 lang gieng Full (area 0/1/2)
+PASS  OSPF router_chi_nhanh co 2 lang gieng Full
+PASS  OSPF router_bien co 2 lang gieng Full
+PASS  OSPF router_chi_nhanh_2 co 1 lang gieng Full
+PASS  BGP router_bien Established voi 2 nha mang
+PASS  router_chi_nhanh co default route (O E2)
+PASS  may_ke_toan (VLAN 10) -> may_kinh_doanh (VLAN 11)
+PASS  may_ky_thuat (VLAN 12) -> may_chu_web
+PASS  may_tinh_chi_nhanh -> may_ke_toan
+PASS  may_tinh_chi_nhanh_2 -> may_chu_dns
+PASS  may_tinh_chi_nhanh -> may_ngoai_internet (qua nha mang)
+PASS  may_ke_toan -> may_ngoai_internet (qua nha mang)
+PASS  DNS web.viqora.lab = 192.168.20.10
+PASS  DNS ten la -> NXDOMAIN
+PASS  HTTP http://web.viqora.lab = 200
+----
+TAT CA PASS
+
+$ bash -c curl -sS -m 10 -o /dev/null -w 'Internet tro lai: HTTP %{http_code}\n' https://quay.io/ || true
+Internet tro lai: HTTP 200
+=> TC26: PASS – mat Internet, nap image tu tep tar, dung lab va kiem tra nhanh deu dat (NFR05)
+# Tong ket offline (2026-12-20T19:42:34+00:00, commit 753ecbf)
+PASS  TC26  mat Internet, nap image tu tep tar, dung lab va kiem tra nhanh deu dat (NFR05)
+----
+TAT CA PASS
