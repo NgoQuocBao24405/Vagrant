@@ -1,0 +1,18 @@
+; Zone viqora.lab – nhớ TĂNG serial mỗi lần sửa (YYYYMMDDnn)
+$TTL 300
+@                   IN SOA ns1.viqora.lab. admin.viqora.lab. ( 2026111701 3600 600 86400 300 )
+                    IN NS  ns1.viqora.lab.
+; Tên dịch vụ
+ns1                 IN A     192.168.20.53
+web                 IN A     192.168.20.10
+www                 IN CNAME web
+inet                IN A     198.51.100.10
+; Tên thiết bị (trùng tên node trong topology/viqora.clab.yml)
+may_chu_dns         IN A     192.168.20.53
+may_chu_web         IN A     192.168.20.10
+may_tinh_tru_so     IN A     192.168.10.100
+may_tinh_chi_nhanh  IN A     192.168.30.100
+may_ngoai_internet  IN A     198.51.100.10
+router_tru_so       IN A     10.255.0.1
+router_chi_nhanh    IN A     10.255.0.2
+router_bien         IN A     10.255.0.3

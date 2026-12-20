@@ -1,7 +1,7 @@
 # Edgeshark (Siemens) – cho phép bắt gói tin trên interface của container lab
 # từ VS Code (extension Containerlab: chuột phải interface -> Capture).
 # Rút gọn từ https://github.com/siemens/edgeshark/raw/main/deployments/wget/docker-compose.yaml
-# Chạy trong VM: docker compose -f docker/edgeshark/compose.yaml up -d   (dung-lab.sh tự làm)
+# Chạy trong VM: docker compose -f docker/edgeshark/compose.yaml up -d   (deploy_network.sh tự làm)
 # Cổng 5001 (packetflix) là nơi extension/Wireshark lấy luồng gói tin.
 name: edgeshark
 services:

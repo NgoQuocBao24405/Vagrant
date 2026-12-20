@@ -1,6 +1,6 @@
 # Giả lập và mô phỏng hạ tầng mạng dưới dạng mã
 
-Đồ án chuyên ngành (HUTECH, Mạng máy tính). Toàn bộ phòng lab mạng của "Công ty ABC" được mô tả bằng mã:
+Đồ án chuyên ngành (HUTECH, Mạng máy tính). Toàn bộ phòng lab mạng của "Công ty Cổ phần Viqora" được mô tả bằng mã:
 
 - **Vagrant + VirtualBox** dựng VM Ubuntu 24.04 `may-ao-lab` (lớp hạ tầng).
 - **Docker Engine** trong VM chạy mọi thiết bị dưới dạng container (lớp thực thi).
@@ -10,7 +10,7 @@
 ```
 Windows (Vagrant, VirtualBox, Git)
  └─ VM may-ao-lab 192.168.56.10 (Ubuntu 24.04, Docker, containerlab)
-     └─ lab "congty": router-tru-so, router-chi-nhanh, router-bien, router-nha-mang (FRR) · may-tinh-tru-so, may-tinh-chi-nhanh, may-ngoai-internet · may-chu-web, may-chu-dns · switch-may-chu
+     └─ lab "viqora": router_tru_so, router_chi_nhanh, router_bien, router_nha_mang (FRR) · may_tinh_tru_so, may_tinh_chi_nhanh, may_ngoai_internet · may_chu_web, may_chu_dns · switch_may_chu
 ```
 
 ## Yêu cầu máy
@@ -22,7 +22,7 @@ Windows (Vagrant, VirtualBox, Git)
 | Vagrant | 2.4.9 |
 | Git | bất kỳ, đặt `core.autocrlf input` |
 
-Kiểm tra nhanh: `powershell -ExecutionPolicy Bypass -File .\scripts\kiem-tra-may-windows.ps1`
+Kiểm tra nhanh: `powershell -ExecutionPolicy Bypass -File .\scripts\check_windows_prerequisites.ps1`
 
 ## Chạy nhanh (5 lệnh)
 
@@ -35,7 +35,7 @@ vagrant ssh
 ```
 ```bash
 # Trong VM (tự vào /vagrant)
-./scripts/dung-lab.sh && ./tests/kiem-tra-nhanh.sh
+./scripts/deploy_network.sh && ./tests/test_smoke.sh
 ```
 
 Máy yếu: `$env:LAB_CPUS=2; $env:LAB_MEM=4096; vagrant up`
@@ -44,64 +44,64 @@ Máy yếu: `$env:LAB_CPUS=2; $env:LAB_MEM=4096; vagrant up`
 
 | Việc | Lệnh (trong VM, thư mục /vagrant) |
 |---|---|
-| Dựng lab | `./scripts/dung-lab.sh` |
-| Kiểm tra lab | `./tests/kiem-tra-nhanh.sh` |
-| Vào router bằng SSH (không cần mật khẩu) | `ssh router-tru-so` (hoặc router-chi-nhanh, router-bien, router-nha-mang) |
-| Vào router (CLI FRR) | `docker exec -it router-tru-so vtysh` |
-| Vào máy client | `docker exec -it may-tinh-chi-nhanh bash` |
-| Lưu cấu hình đã sửa trên router | `./scripts/luu-cau-hinh.sh` rồi commit trên Windows |
-| Sửa file trong `configs/` rồi áp dụng | `./scripts/go-lab.sh && ./scripts/dung-lab.sh` |
-| Gỡ lab | `./scripts/go-lab.sh` |
+| Dựng lab | `./scripts/deploy_network.sh` |
+| Kiểm tra lab | `./tests/test_smoke.sh` |
+| Vào router bằng SSH (không cần mật khẩu) | `ssh router_tru_so` (hoặc router_chi_nhanh, router_bien, router_nha_mang) |
+| Vào router (CLI FRR) | `docker exec -it router_tru_so vtysh` |
+| Vào máy client | `docker exec -it may_tinh_chi_nhanh bash` |
+| Lưu cấu hình đã sửa trên router | `./scripts/backup_router_configs.sh` rồi commit trên Windows |
+| Sửa file trong `configs/` rồi áp dụng | `./scripts/destroy_network.sh && ./scripts/deploy_network.sh` |
+| Gỡ lab | `./scripts/destroy_network.sh` |
 | Tắt VM (trên Windows) | `vagrant halt` |
 
 ## Cấu trúc repo
 
 ```
 Vagrantfile              VM may-ao-lab
-scripts/                 kiem-tra-may-windows.ps1, luu-tru-box.ps1 (Windows) · cai-dat-may-ao.sh, dung-lab.sh, luu-cau-hinh.sh, go-lab.sh, cau-hinh-ssh.sh (VM)
+scripts/                 check_windows_prerequisites.ps1, archive_vagrant_box.ps1 (Windows) · provision_lab_host.sh, deploy_network.sh, backup_router_configs.sh, destroy_network.sh, setup_router_ssh.sh (VM)
 boxes/metadata.json      catalog box cục bộ (file .box để ngoài Git)
 docker/                  Dockerfile web/dns + compose.yaml chạy thử
 configs/                 cấu hình router FRR và DNS – nguồn sự thật
-clab/so-do-mang-congty.clab.yml   topology lab
-tests/kiem-tra-nhanh.sh  13 phép kiểm tra PASS/FAIL
+topology/viqora.clab.yml   topology lab
+tests/test_smoke.sh  13 phép kiểm tra PASS/FAIL
 tests/                   bộ kiểm thử TC05–TC27 (bảng ở mục Kiểm thử)
-.github/workflows/       CI kiem-thu-lab.yml (TC24)
+.github/workflows/       CI lab_ci.yml (TC24)
 docs/                    hướng dẫn từng bước, IP plan, nhật ký tuần, bằng chứng
 ```
 
 ## Kiểm thử
 
-Bằng chứng ghi vào `docs/evidence/TCxx_*.log`, số đo gom vào `docs/evidence/so-lieu-do.csv`.
+Bằng chứng ghi vào `docs/evidence/TCxx_*.log`, số đo gom vào `docs/evidence/so_lieu_do.csv`.
 
 | Script | Test case | Nội dung | Thời gian |
 |---|---|---|---|
-| `tests/kiem-thu-vagrant.ps1` (Windows) | TC05, TC06, NFR01 | snapshot save/restore; thêm box từ catalog `file://`, checksum sai bị từ chối; đo `vagrant up` | ~3 phút |
-| `tests/kiem-tra-nhanh.sh` | – | 13 phép kiểm tra nhanh OSPF/BGP/ping/DNS/HTTP | ~10 s |
-| `tests/kiem-thu-chuc-nang.sh` | TC13–TC17 | OSPF hai vùng, eBGP, eBGP không chính sách (RFC 8212), ma trận ping + traceroute, DNS/Web | 1–6 phút |
-| `tests/mo-phong-su-co.sh` | TC20, TC21 | rút dây; lỗi im lặng với timer OSPF mặc định và 1/4 s | ~9 phút |
-| `tests/suy-giam-lien-ket.sh` | TC22 | netem: trễ, jitter, mất gói, giới hạn băng thông (iperf3) | ~2 phút |
-| `tests/bat-goi-tin-kiem-thu.sh` | TC23 | bắt gói OSPF, BGP, DNS, HTTP ra tệp `.pcap` | ~1 phút |
-| `tests/danh-gia-tai-lap.sh` | TC25, TC26 | 3 chu kỳ gỡ → dựng → kiểm thử (NFR02, NFR04); RAM/CPU (NFR03) | ~5 phút |
-| `scripts/dong-goi-offline.sh` + `tests/kiem-thu-offline.sh` | TC26 (NFR05) | đóng gói image, cắt Internet, nạp lại image và dựng lab | ~3 phút |
-| `tests/kiem-tra-bang-chung.sh` | TC27 | mỗi test case có tệp bằng chứng | vài giây |
-| `.github/workflows/kiem-thu-lab.yml` | TC24 | CI: dựng lab trên runner Ubuntu, chạy TC13–TC17; job thứ hai cố ý cấu hình sai và phải bị phát hiện | vài phút |
+| `tests/test_vagrant_lifecycle.ps1` (Windows) | TC05, TC06, NFR01 | snapshot save/restore; thêm box từ catalog `file://`, checksum sai bị từ chối; đo `vagrant up` | ~3 phút |
+| `tests/test_smoke.sh` | – | 13 phép kiểm tra nhanh OSPF/BGP/ping/DNS/HTTP | ~10 s |
+| `tests/test_network_functions.sh` | TC13–TC17 | OSPF hai vùng, eBGP, eBGP không chính sách (RFC 8212), ma trận ping + traceroute, DNS/Web | 1–6 phút |
+| `tests/test_link_failure.sh` | TC20, TC21 | rút dây; lỗi im lặng với timer OSPF mặc định và 1/4 s | ~9 phút |
+| `tests/test_link_degradation.sh` | TC22 | netem: trễ, jitter, mất gói, giới hạn băng thông (iperf3) | ~2 phút |
+| `tests/test_packet_capture.sh` | TC23 | bắt gói OSPF, BGP, DNS, HTTP ra tệp `.pcap` | ~1 phút |
+| `tests/test_reproducibility.sh` | TC25, TC26 | 3 chu kỳ gỡ → dựng → kiểm thử (NFR02, NFR04); RAM/CPU (NFR03) | ~5 phút |
+| `scripts/export_offline_images.sh` + `tests/test_offline_deploy.sh` | TC26 (NFR05) | đóng gói image, cắt Internet, nạp lại image và dựng lab | ~3 phút |
+| `tests/test_evidence_coverage.sh` | TC27 | mỗi test case có tệp bằng chứng | vài giây |
+| `.github/workflows/lab_ci.yml` | TC24 | CI: dựng lab trên runner Ubuntu, chạy TC13–TC17; job thứ hai cố ý cấu hình sai và phải bị phát hiện | vài phút |
 
-Hàm dùng chung: `tests/thu-vien-kiem-thu.sh`. Chạy trong VM: `cd /vagrant && ./tests/<tên script>.sh`.
+Hàm dùng chung: `tests/lib/test_helpers.sh`. Chạy trong VM: `cd /vagrant && ./tests/<tên script>.sh`.
 
 ## Tên thiết bị và SSH
 
 Tên container = tên node (topology đặt `prefix: ""`), containerlab tự thêm chúng vào `/etc/hosts` của VM.
-Router: `router-tru-so`, `router-chi-nhanh`, `router-bien`, `router-nha-mang`. Máy: `may-tinh-tru-so`, `may-tinh-chi-nhanh`, `may-chu-web`, `may-chu-dns`, `may-ngoai-internet`. Switch: `switch-may-chu`.
+Router: `router_tru_so`, `router_chi_nhanh`, `router_bien`, `router_nha_mang`. Máy: `may_tinh_tru_so`, `may_tinh_chi_nhanh`, `may_chu_web`, `may_chu_dns`, `may_ngoai_internet`. Switch: `switch_may_chu`.
 
 ```bash
-ssh router-tru-so                              # vào vtysh của router, không hỏi mật khẩu
-ssh router-tru-so "show ip ospf neighbor"      # chạy một lệnh rồi thoát
+ssh router_tru_so                              # vào vtysh của router, không hỏi mật khẩu
+ssh router_tru_so "show ip ospf neighbor"      # chạy một lệnh rồi thoát
 ```
 
-`scripts/cau-hinh-ssh.sh` (gọi từ `cai-dat-may-ao.sh` và `dung-lab.sh`) tạo khóa `~/.ssh/id_ed25519` cho user vagrant và khối `Host router-...` trong `~/.ssh/config` (User admin, bỏ kiểm tra host key). Khi deploy, containerlab chép `~/.ssh/*.pub` vào `/home/admin/.ssh/authorized_keys` của router. Dự phòng: `ssh admin@router-tru-so`, mật khẩu `admin`.
+`scripts/setup_router_ssh.sh` (gọi từ `provision_lab_host.sh` và `deploy_network.sh`) tạo khóa `~/.ssh/id_ed25519` cho user vagrant và khối `Host router-...` trong `~/.ssh/config` (User admin, bỏ kiểm tra host key). Khi deploy, containerlab chép `~/.ssh/*.pub` vào `/home/admin/.ssh/authorized_keys` của router. Dự phòng: `ssh admin@router_tru_so`, mật khẩu `admin`.
 
-Từ Windows vào VM: `ssh may-ao-lab` (hoặc `vagrant ssh`). Bảng đổi tên cũ → mới: cuối [docs/bang-dia-chi-ip.md](docs/bang-dia-chi-ip.md).
+Từ Windows vào VM: `ssh may-ao-lab` (hoặc `vagrant ssh`). Bảng đổi tên cũ → mới: cuối [docs/ip_address_plan.md](docs/ip_address_plan.md).
 
-Nhánh: `bao` (làm việc) → PR → `main` (ổn định). Mỗi lần push lên `bao`/`main` hoặc mở PR, GitHub Actions chạy workflow `kiem-thu-lab` (TC24).
+Nhánh: `bao` (làm việc) → PR → `main` (ổn định). Mỗi lần push lên `bao`/`main` hoặc mở PR, GitHub Actions chạy workflow `lab_ci` (TC24).
 
-Bảng IP: [docs/bang-dia-chi-ip.md](docs/bang-dia-chi-ip.md)
+Bảng IP: [docs/ip_address_plan.md](docs/ip_address_plan.md)

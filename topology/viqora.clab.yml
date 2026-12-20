@@ -1,0 +1,108 @@
+# Lab "viqora" – mô phỏng mạng công ty (HQ, Branch, ISP). containerlab 0.82.0
+# Chạy trong VM:  cd /vagrant && ./scripts/deploy_network.sh
+# Sơ đồ IP: docs/ip_address_plan.md
+name: viqora
+# prefix "": tên container = tên node (vd router_tru_so), không có tiền tố clab-viqora-
+prefix: ""
+
+mgmt:
+  network: clab
+  ipv4-subnet: 172.20.20.0/24
+
+topology:
+  groups:
+    routers:
+      kind: frr
+      image: quay.io/frrouting/frr:containerlab-10.7.1
+      # configs/ là nguồn sự thật: mỗi lần deploy đều nạp lại file trong configs/.
+      # Sửa trên router bằng vtysh thì PHẢI chạy ./scripts/backup_router_configs.sh để chép về configs/.
+      enforce-startup-config: true
+    hosts:
+      kind: linux
+      image: nicolaka/netshoot:v0.16
+
+  nodes:
+    router_tru_so:
+      group: routers
+      mgmt-ipv4: 172.20.20.11
+      startup-config: ../configs/router_tru_so/frr.conf
+      daemons: [ospfd]
+    router_chi_nhanh:
+      group: routers
+      mgmt-ipv4: 172.20.20.12
+      startup-config: ../configs/router_chi_nhanh/frr.conf
+      daemons: [ospfd]
+    router_bien:
+      group: routers
+      mgmt-ipv4: 172.20.20.13
+      startup-config: ../configs/router_bien/frr.conf
+      daemons: [ospfd, bgpd]
+    router_nha_mang:
+      group: routers
+      mgmt-ipv4: 172.20.20.14
+      startup-config: ../configs/router_nha_mang/frr.conf
+      daemons: [bgpd]
+
+    switch_may_chu:
+      kind: bridge            # Linux bridge trên VM, deploy_network.sh tạo trước
+
+    may_tinh_tru_so:
+      group: hosts
+      mgmt-ipv4: 172.20.20.21
+      exec:
+        - ip link set eth1 up
+        - ip addr add 192.168.10.100/24 dev eth1
+        - ip route replace default via 192.168.10.1 dev eth1
+        - sh -c "echo 'nameserver 192.168.20.53' > /etc/resolv.conf"
+        - iperf3 -s -D
+    may_tinh_chi_nhanh:
+      group: hosts
+      mgmt-ipv4: 172.20.20.22
+      exec:
+        - ip link set eth1 up
+        - ip addr add 192.168.30.100/24 dev eth1
+        - ip route replace default via 192.168.30.1 dev eth1
+        - sh -c "echo 'nameserver 192.168.20.53' > /etc/resolv.conf"
+    may_ngoai_internet:
+      group: hosts
+      mgmt-ipv4: 172.20.20.41
+      exec:
+        - ip link set eth1 up
+        - ip addr add 198.51.100.10/24 dev eth1
+        - ip route replace default via 198.51.100.1 dev eth1
+        - iperf3 -s -D
+    may_chu_web:
+      kind: linux
+      image: viqora/web:1.0
+      mgmt-ipv4: 172.20.20.31
+      # Mở web từ Windows: http://192.168.56.10:8080 (cổng 8080 của VM -> cổng 80 của may_chu_web)
+      ports: ["8080:80"]
+      exec:
+        - ip link set eth1 up
+        - ip addr add 192.168.20.10/24 dev eth1
+        - ip route replace default via 192.168.20.1 dev eth1
+        # Trả lời Windows (192.168.56.0/24) qua mạng quản lý eth0, không đi vào lab qua eth1
+        - ip route replace 192.168.56.0/24 via 172.20.20.1 dev eth0
+    may_chu_dns:
+      kind: linux
+      image: viqora/dns:1.0
+      mgmt-ipv4: 172.20.20.32
+      binds:
+        - ../configs/may_chu_dns/named.conf:/etc/bind/named.conf:ro
+        - ../configs/may_chu_dns/db.viqora.lab:/etc/bind/db.viqora.lab:ro
+      exec:
+        - ip link set eth1 up
+        - ip addr add 192.168.20.53/24 dev eth1
+        - ip route replace default via 192.168.20.1 dev eth1
+
+  links:
+    - endpoints: ["router_tru_so:eth1", "router_bien:eth1"]             # day_tru_so_bien 10.0.0.0/30   area 0
+    - endpoints: ["router_tru_so:eth2", "router_chi_nhanh:eth1"]        # day_tru_so_chi_nhanh 10.0.0.4/30   area 1
+    - endpoints: ["router_chi_nhanh:eth2", "router_bien:eth2"]          # day_bien_chi_nhanh 10.0.0.8/30   area 1
+    - endpoints: ["router_bien:eth3", "router_nha_mang:eth1"]           # day_bien_nha_mang 203.0.113.0/30 eBGP
+    - endpoints: ["router_tru_so:eth3", "may_tinh_tru_so:eth1"]         # day_lan_tru_so 192.168.10.0/24
+    - endpoints: ["router_tru_so:eth4", "switch_may_chu:sw_tru_so"]     # day_tru_so_switch 192.168.20.0/24
+    - endpoints: ["may_chu_web:eth1", "switch_may_chu:sw_web"]          # day_web_switch
+    - endpoints: ["may_chu_dns:eth1", "switch_may_chu:sw_dns"]          # day_dns_switch
+    - endpoints: ["router_chi_nhanh:eth3", "may_tinh_chi_nhanh:eth1"]   # day_lan_chi_nhanh 192.168.30.0/24
+    - endpoints: ["router_nha_mang:eth2", "may_ngoai_internet:eth1"]    # day_nha_mang_internet 198.51.100.0/24
