@@ -22,7 +22,8 @@ bash scripts/setup_router_ssh.sh >/dev/null
 
 # 2c) Container của lần dựng trước còn sót (vd sau khi máy ảo khởi động lại, router ở trạng thái Exited)
 #     làm deploy báo lỗi: gỡ chúng trước (giữ thư mục lab, như destroy_network.sh)
-if docker ps -a --format '{{.Names}}' | grep -qxE 'router-(tru-so|chi-nhanh|bien|nha-mang)'; then
+con_sot=$(docker ps -a --format '{{.Names}}')
+if grep -qxE 'router_(tru_so|chi_nhanh|chi_nhanh_2|bien|nha_mang|nha_mang_2)' <<<"$con_sot"; then
   echo "Go container lab cu con sot truoc khi dung lai..."
   containerlab destroy -t topology/viqora.clab.yml >/dev/null 2>&1 || true
 fi
