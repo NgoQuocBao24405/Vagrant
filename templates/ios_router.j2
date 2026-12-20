@@ -43,6 +43,7 @@ router ospf 1
  exit
 {% endif %}
 {% if r.bgp %}
+{% if m.packet_tracer.bgp_policy %}
 {% for pl in r.prefix_lists %}
 {% for e in pl.entries %}
 ip prefix-list {{ pl.name }} seq {{ loop.index * 10 }} permit {{ e }}
@@ -59,6 +60,17 @@ route-map {{ rm.name }} permit 10
 {% endif %}
  exit
 {% endfor %}
+{% else %}
+! Packet Tracer không hỗ trợ prefix-list/route-map trong BGP: chính sách nhà mạng chính/dự phòng
+! được thay bằng tuyến mặc định tĩnh, tuyến tới nhà mạng dự phòng có khoảng cách quản trị 250
+! (floating static) – rút cáp nhà mạng chính thì tuyến dự phòng tự được dùng.
+{% for n in r.bgp.neighbors if n.import.local_pref is defined %}
+ip route 0.0.0.0 0.0.0.0 {{ n.ip }}
+{% endfor %}
+{% for n in r.bgp.neighbors if n.import.local_pref is not defined and r.default_originate is defined and r.default_originate %}
+ip route 0.0.0.0 0.0.0.0 {{ n.ip }} 250
+{% endfor %}
+{% endif %}
 router bgp {{ r.bgp.asn }}
  bgp router-id {{ r.loopback }}
 {% for n in r.bgp.neighbors %}
@@ -67,8 +79,10 @@ router bgp {{ r.bgp.asn }}
 {% if n.default_originate is defined and n.default_originate %}
  neighbor {{ n.ip }} default-originate
 {% endif %}
+{% if m.packet_tracer.bgp_policy %}
  neighbor {{ n.ip }} route-map {{ n.rm_in }} in
  neighbor {{ n.ip }} route-map {{ n.rm_out }} out
+{% endif %}
 {% endfor %}
 {% for p in r.bgp.networks %}
  network {{ p | addr }} mask {{ p | netmask }}

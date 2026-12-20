@@ -232,9 +232,10 @@ dns:
     - {name: www, type: CNAME, value: web}
     - {name: inet, type: A, value: 198.51.100.10}
 
-# Ánh xạ cổng Linux -> cổng Cisco trong Packet Tracer (router ISR4331 + module NIM-ES2-4 không dùng;
-# router dùng Router-PT/2911 tùy số cổng, xem packet_tracer/README.md)
+# Mô hình Packet Tracer (packet_tracer/viqora.pkt) dựng cùng sơ đồ; bảng dưới ánh xạ cổng Linux -> cổng Cisco.
+# bgp_policy: false vì Packet Tracer không hỗ trợ prefix-list/route-map trong BGP (xem packet_tracer/README.md)
 packet_tracer:
+  bgp_policy: false
   router_model: "2911"
   switch_model: "2960-24TT"
   interfaces:
