@@ -57,3 +57,10 @@ Mỗi tuần ghi: đã làm gì, lệnh/kết quả quan trọng (dán output), 
 - 18/12 tối: gom toàn bộ đồ án vào `D:\DACN_2380600151_NgoQuocBao\` (01_BaoCao, 02_MaNguon_Vagrant, 03_HuongDan, 04_KeHoach, 05_BieuMau, 06_Video, 07_BoxVagrant, 99_LuuTru). Repo chép sang `02_MaNguon_Vagrant` (giữ `.git`, `.vagrant`), box sang `07_BoxVagrant` (sửa `url` trong `boxes/metadata.json`, `$Dest` của `archive_vagrant_box.ps1`, đường dẫn trong `check_windows_prerequisites.ps1`).
   - NFR01: `vagrant up` máy ảo đã tạo (từ poweroff) ở thư mục mới **49,5 s** (≤ 120 s, PASS) – `docs/evidence/NFR01_vagrant-up-lan-sau.log`. Sau đó `deploy_network.sh` OSPF hội tụ ~16 s, `test_smoke.sh` 13/13 PASS.
   - Lỗi gặp: sau khi chép thư mục, `private_key` trong `.vagrant` nhận quyền kế thừa (Everyone) nên OpenSSH bỏ khóa, `vagrant ssh` treo chờ mật khẩu. Sửa: `icacls <private_key> /inheritance:r /grant:r "<user>:F"`.
+
+## 20/12/2026 – Mở rộng hạ tầng Viqora
+
+- Đổi tên công ty giả định thành **Công ty Cổ phần Viqora** (`viqora.lab`, lab `viqora`); script đặt tên tiếng Anh theo nghiệp vụ, nối bằng `_`; thiết bị dùng `_`.
+- Cấu hình được sinh từ một file dữ liệu `network/viqora.yml` (Jinja2): FRR, zone DNS, topology, cấu hình Cisco IOS cho Packet Tracer, bảng IP.
+- Mở rộng lên 15 thiết bị: VLAN 10/11/12 ở trụ sở (switch_tru_so, định tuyến liên VLAN trên router_tru_so), chi nhánh 2 ở OSPF area 2 stub, nhà mạng 2 (AS65002) với chính sách chính/dự phòng (local-preference 200, AS-path prepend).
+- Kiểm thử viết trước (TC28–TC33), chạy thử trên máy Shiro: TC13–TC17, TC28–TC33 PASS; kiểm tra nhanh 15/15.
