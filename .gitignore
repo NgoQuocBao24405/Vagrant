@@ -12,3 +12,7 @@ offline/
 .vscode/*
 !.vscode/settings.json
 docs/HuongDan_*.md
+
+# Sao lưu cấu hình đang chạy (scripts/backup_router_configs.sh) – không đưa lên Git
+backups/
+__pycache__/

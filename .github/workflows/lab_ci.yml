@@ -1,12 +1,14 @@
 # lab_ci.yml – TC24: tích hợp liên tục. Mỗi lần push/PR, GitHub dựng lab "viqora" trên runner
-# Ubuntu 24.04 (bỏ lớp Vagrant vì runner đã là máy ảo Linux) và chạy bộ kiểm thử chức năng.
-#   job lab_tests       : lab đúng cấu hình -> mọi kiểm thử phải PASS (workflow xanh)
-#   job detect_misconfiguration: cố ý đặt sai IP eth1 của router_chi_nhanh -> bộ kiểm thử PHẢI báo FAIL;
-#                               job này chỉ xanh khi lỗi bị phát hiện (chứng minh CI chặn được cấu hình sai)
+# Ubuntu 24.04 (bỏ lớp Vagrant vì runner đã là máy ảo Linux) và chạy bộ kiểm thử.
+#   job lab_tests              : sinh cấu hình từ dữ liệu (TC28), dựng lab, chạy kiểm thử chức năng,
+#                                VLAN, OSPF đa vùng, hai nhà mạng -> mọi kiểm thử phải PASS (workflow xanh)
+#   job detect_misconfiguration: (1) dữ liệu trùng IP -> bộ sinh cấu hình phải TỪ CHỐI;
+#                                (2) dữ liệu hợp lệ nhưng sai thiết kế (lệch vùng OSPF) -> kiểm thử PHẢI báo FAIL.
+#                                Job chỉ xanh khi cả hai lỗi đều bị phát hiện (CI chặn được cấu hình sai).
 name: lab_ci
 on:
   push:
-    branches: [main, bao, tuan-8]
+    branches: [main, bao]
   pull_request:
   workflow_dispatch:
 env:
@@ -15,14 +17,16 @@ env:
 jobs:
   lab_tests:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - name: Cai containerlab va cong cu
         run: |
           curl -fsSL -o /tmp/clab.deb "https://github.com/srl-labs/containerlab/releases/download/v${CLAB_VER}/containerlab_${CLAB_VER}_linux_amd64.deb"
-          sudo apt-get install -y -q /tmp/clab.deb jq bc dnsutils
+          sudo apt-get install -y -q /tmp/clab.deb jq bc dnsutils python3-yaml python3-jinja2
           containerlab version
+      - name: Sinh cau hinh tu du lieu, khong lech repo (TC28)
+        run: python3 -m unittest -v tests/test_generate_configs.py
       - name: Keo va build image
         run: |
           docker pull -q quay.io/frrouting/frr:containerlab-10.7.1
@@ -31,16 +35,24 @@ jobs:
           docker build -q -t viqora/dns:1.0 -f docker/dns/Dockerfile .
       - name: Kiem tra cu phap topology (TC10)
         run: sudo -E containerlab validate -t topology/viqora.clab.yml
-      - name: Dung lab (TC12)
+      - name: Trien khai ha tang mang (TC12)
         run: sudo -E env "PATH=$PATH" bash scripts/deploy_network.sh
       - name: Kiem thu chuc nang (TC13-TC17)
         run: sudo -E env "PATH=$PATH" bash tests/test_network_functions.sh
+      - name: VLAN, OSPF da vung, hai nha mang (TC29-TC32)
+        run: |
+          sudo -E env "PATH=$PATH" bash tests/test_vlan_segmentation.sh
+          sudo -E env "PATH=$PATH" bash tests/test_ospf_multi_area.sh
+          sudo -E env "PATH=$PATH" bash tests/test_isp_redundancy.sh
       - name: Luu bang chung
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: ci_evidence
-          path: docs/evidence/TC1*
+          path: |
+            docs/evidence/TC1*
+            docs/evidence/TC2*
+            docs/evidence/TC3*
       - name: Go lab
         if: always()
         run: sudo -E containerlab destroy -t topology/viqora.clab.yml --cleanup || true
@@ -53,14 +65,26 @@ jobs:
       - name: Cai containerlab, keo va build image
         run: |
           curl -fsSL -o /tmp/clab.deb "https://github.com/srl-labs/containerlab/releases/download/v${CLAB_VER}/containerlab_${CLAB_VER}_linux_amd64.deb"
-          sudo apt-get install -y -q /tmp/clab.deb jq bc dnsutils
+          sudo apt-get install -y -q /tmp/clab.deb jq bc dnsutils python3-yaml python3-jinja2
           docker pull -q quay.io/frrouting/frr:containerlab-10.7.1
           docker pull -q nicolaka/netshoot:v0.16
           docker build -q -t viqora/web:1.0 docker/web
           docker build -q -t viqora/dns:1.0 -f docker/dns/Dockerfile .
-      - name: Co y dat sai IP eth1 cua router_chi_nhanh (10.0.0.6 -> 10.0.0.66)
+      - name: (1) Du lieu trung IP phai bi bo sinh cau hinh tu choi
         run: |
-          sed -i 's#ip address 10.0.0.6/30#ip address 10.0.0.66/30#' configs/router_chi_nhanh/frr.conf
+          cp network/viqora.yml /tmp/goc.yml
+          sed -i 's#eth1: {ip: 10.0.0.6/30#eth1: {ip: 10.0.0.5/30#' network/viqora.yml
+          git --no-pager diff network/
+          if python3 scripts/generate_configs.py; then
+            echo "::error::Du lieu trung IP nhung bo sinh van chap nhan"; exit 1
+          else
+            echo "Dung ky vong: bo sinh cau hinh tu choi du lieu sai"
+          fi
+          cp /tmp/goc.yml network/viqora.yml
+      - name: (2) Co y dat sai vung OSPF cong eth1 cua router_chi_nhanh (area 1 -> 3)
+        run: |
+          sed -i 's#eth1: {ip: 10.0.0.6/30, area: 1#eth1: {ip: 10.0.0.6/30, area: 3#' network/viqora.yml
+          python3 scripts/generate_configs.py
           git --no-pager diff configs/
       - name: Dung lab voi cau hinh sai
         run: sudo -E env "PATH=$PATH" bash scripts/deploy_network.sh || true

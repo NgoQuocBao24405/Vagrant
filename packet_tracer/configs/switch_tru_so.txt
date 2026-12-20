@@ -1,0 +1,41 @@
+! switch_tru_so – Switch phòng ban trụ sở (VLAN 802.1Q)
+! Cấu hình Cisco IOS cho Packet Tracer (switch 2960-24TT), SINH TỰ ĐỘNG từ network/viqora.yml.
+! Cách dùng: mở switch trong Packet Tracer > tab CLI > dán toàn bộ nội dung file này.
+enable
+configure terminal
+hostname switch_tru_so
+vlan 10
+ name ke_toan
+ exit
+vlan 11
+ name kinh_doanh
+ exit
+vlan 12
+ name ky_thuat
+ exit
+interface GigabitEthernet0/1
+ description trunk toi router_tru_so eth3
+ switchport mode trunk
+ switchport trunk allowed vlan 10,11,12
+ no shutdown
+ exit
+interface FastEthernet0/1
+ description may_ke_toan
+ switchport mode access
+ switchport access vlan 10
+ no shutdown
+ exit
+interface FastEthernet0/2
+ description may_kinh_doanh
+ switchport mode access
+ switchport access vlan 11
+ no shutdown
+ exit
+interface FastEthernet0/3
+ description may_ky_thuat
+ switchport mode access
+ switchport access vlan 12
+ no shutdown
+ exit
+end
+write memory

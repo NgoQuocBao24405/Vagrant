@@ -1,8 +1,9 @@
-# Lab "viqora" – mô phỏng mạng công ty (HQ, Branch, ISP). containerlab 0.82.0
-# Chạy trong VM:  cd /vagrant && ./scripts/deploy_network.sh
-# Sơ đồ IP: docs/ip_address_plan.md
+# Lab "viqora" – mạng Công ty Cổ phần Viqora: trụ sở (3 VLAN + LAN máy chủ), 2 chi nhánh, 2 nhà mạng.
+# SINH TỰ ĐỘNG từ network/viqora.yml bằng scripts/generate_configs.py – không sửa tay.
+# Dựng lab trong máy ảo:  cd /vagrant && ./scripts/deploy_network.sh
+# Bảng địa chỉ IP: docs/ip_address_plan.md
 name: viqora
-# prefix "": tên container = tên node (vd router_tru_so), không có tiền tố clab-viqora-
+# prefix "": tên container = tên thiết bị (vd router_tru_so), không có tiền tố clab-viqora-
 prefix: ""
 
 mgmt:
@@ -14,8 +15,7 @@ topology:
     routers:
       kind: frr
       image: quay.io/frrouting/frr:containerlab-10.7.1
-      # configs/ là nguồn sự thật: mỗi lần deploy đều nạp lại file trong configs/.
-      # Sửa trên router bằng vtysh thì PHẢI chạy ./scripts/backup_router_configs.sh để chép về configs/.
+      # configs/ được sinh từ network/viqora.yml: mỗi lần dựng lab đều nạp lại đúng file đó.
       enforce-startup-config: true
     hosts:
       kind: linux
@@ -27,10 +27,23 @@ topology:
       mgmt-ipv4: 172.20.20.11
       startup-config: ../configs/router_tru_so/frr.conf
       daemons: [ospfd]
+      # Sub-interface 802.1Q cho định tuyến liên VLAN (router-on-a-stick)
+      exec:
+        - ip link add link eth3 name eth3.10 type vlan id 10
+        - ip link set eth3.10 up
+        - ip link add link eth3 name eth3.11 type vlan id 11
+        - ip link set eth3.11 up
+        - ip link add link eth3 name eth3.12 type vlan id 12
+        - ip link set eth3.12 up
     router_chi_nhanh:
       group: routers
       mgmt-ipv4: 172.20.20.12
       startup-config: ../configs/router_chi_nhanh/frr.conf
+      daemons: [ospfd]
+    router_chi_nhanh_2:
+      group: routers
+      mgmt-ipv4: 172.20.20.15
+      startup-config: ../configs/router_chi_nhanh_2/frr.conf
       daemons: [ospfd]
     router_bien:
       group: routers
@@ -42,11 +55,38 @@ topology:
       mgmt-ipv4: 172.20.20.14
       startup-config: ../configs/router_nha_mang/frr.conf
       daemons: [bgpd]
+    router_nha_mang_2:
+      group: routers
+      mgmt-ipv4: 172.20.20.16
+      startup-config: ../configs/router_nha_mang_2/frr.conf
+      daemons: [bgpd]
+
+    switch_tru_so:
+      # Switch phòng ban trụ sở (VLAN 802.1Q): Linux bridge bật lọc VLAN chạy trong container
+      group: hosts
+      mgmt-ipv4: 172.20.20.51
+      exec:
+        - ip link add br0 type bridge vlan_filtering 1 vlan_default_pvid 0
+        - ip link set eth1 master br0
+        - bridge vlan add dev eth1 vid 10
+        - bridge vlan add dev eth1 vid 11
+        - bridge vlan add dev eth1 vid 12
+        - ip link set eth1 up
+        - ip link set eth2 master br0
+        - bridge vlan add dev eth2 vid 10 pvid untagged
+        - ip link set eth2 up
+        - ip link set eth3 master br0
+        - bridge vlan add dev eth3 vid 11 pvid untagged
+        - ip link set eth3 up
+        - ip link set eth4 master br0
+        - bridge vlan add dev eth4 vid 12 pvid untagged
+        - ip link set eth4 up
+        - ip link set br0 up
 
     switch_may_chu:
-      kind: bridge            # Linux bridge trên VM, deploy_network.sh tạo trước
+      kind: bridge            # Linux bridge trên máy ảo, deploy_network.sh tạo trước
 
-    may_tinh_tru_so:
+    may_ke_toan:
       group: hosts
       mgmt-ipv4: 172.20.20.21
       exec:
@@ -55,6 +95,22 @@ topology:
         - ip route replace default via 192.168.10.1 dev eth1
         - sh -c "echo 'nameserver 192.168.20.53' > /etc/resolv.conf"
         - iperf3 -s -D
+    may_kinh_doanh:
+      group: hosts
+      mgmt-ipv4: 172.20.20.23
+      exec:
+        - ip link set eth1 up
+        - ip addr add 192.168.11.100/24 dev eth1
+        - ip route replace default via 192.168.11.1 dev eth1
+        - sh -c "echo 'nameserver 192.168.20.53' > /etc/resolv.conf"
+    may_ky_thuat:
+      group: hosts
+      mgmt-ipv4: 172.20.20.24
+      exec:
+        - ip link set eth1 up
+        - ip addr add 192.168.12.100/24 dev eth1
+        - ip route replace default via 192.168.12.1 dev eth1
+        - sh -c "echo 'nameserver 192.168.20.53' > /etc/resolv.conf"
     may_tinh_chi_nhanh:
       group: hosts
       mgmt-ipv4: 172.20.20.22
@@ -62,6 +118,14 @@ topology:
         - ip link set eth1 up
         - ip addr add 192.168.30.100/24 dev eth1
         - ip route replace default via 192.168.30.1 dev eth1
+        - sh -c "echo 'nameserver 192.168.20.53' > /etc/resolv.conf"
+    may_tinh_chi_nhanh_2:
+      group: hosts
+      mgmt-ipv4: 172.20.20.25
+      exec:
+        - ip link set eth1 up
+        - ip addr add 192.168.40.100/24 dev eth1
+        - ip route replace default via 192.168.40.1 dev eth1
         - sh -c "echo 'nameserver 192.168.20.53' > /etc/resolv.conf"
     may_ngoai_internet:
       group: hosts
@@ -75,13 +139,12 @@ topology:
       kind: linux
       image: viqora/web:1.0
       mgmt-ipv4: 172.20.20.31
-      # Mở web từ Windows: http://192.168.56.10:8080 (cổng 8080 của VM -> cổng 80 của may_chu_web)
+      # Mở web từ Windows: http://192.168.56.10:8080 (cổng 8080 của máy ảo -> cổng 80 của may_chu_web)
       ports: ["8080:80"]
       exec:
         - ip link set eth1 up
         - ip addr add 192.168.20.10/24 dev eth1
         - ip route replace default via 192.168.20.1 dev eth1
-        # Trả lời Windows (192.168.56.0/24) qua mạng quản lý eth0, không đi vào lab qua eth1
         - ip route replace 192.168.56.0/24 via 172.20.20.1 dev eth0
     may_chu_dns:
       kind: linux
@@ -96,13 +159,20 @@ topology:
         - ip route replace default via 192.168.20.1 dev eth1
 
   links:
-    - endpoints: ["router_tru_so:eth1", "router_bien:eth1"]             # day_tru_so_bien 10.0.0.0/30   area 0
-    - endpoints: ["router_tru_so:eth2", "router_chi_nhanh:eth1"]        # day_tru_so_chi_nhanh 10.0.0.4/30   area 1
-    - endpoints: ["router_chi_nhanh:eth2", "router_bien:eth2"]          # day_bien_chi_nhanh 10.0.0.8/30   area 1
-    - endpoints: ["router_bien:eth3", "router_nha_mang:eth1"]           # day_bien_nha_mang 203.0.113.0/30 eBGP
-    - endpoints: ["router_tru_so:eth3", "may_tinh_tru_so:eth1"]         # day_lan_tru_so 192.168.10.0/24
-    - endpoints: ["router_tru_so:eth4", "switch_may_chu:sw_tru_so"]     # day_tru_so_switch 192.168.20.0/24
-    - endpoints: ["may_chu_web:eth1", "switch_may_chu:sw_web"]          # day_web_switch
-    - endpoints: ["may_chu_dns:eth1", "switch_may_chu:sw_dns"]          # day_dns_switch
-    - endpoints: ["router_chi_nhanh:eth3", "may_tinh_chi_nhanh:eth1"]   # day_lan_chi_nhanh 192.168.30.0/24
-    - endpoints: ["router_nha_mang:eth2", "may_ngoai_internet:eth1"]    # day_nha_mang_internet 198.51.100.0/24
+    - endpoints: ["router_tru_so:eth1", "router_bien:eth1"]   # day_tru_so_bien: OSPF area 0
+    - endpoints: ["router_tru_so:eth2", "router_chi_nhanh:eth1"]   # day_tru_so_chi_nhanh: OSPF area 1 (đường chính chi nhánh 1)
+    - endpoints: ["router_chi_nhanh:eth2", "router_bien:eth2"]   # day_bien_chi_nhanh: OSPF area 1 (đường dự phòng chi nhánh 1)
+    - endpoints: ["router_tru_so:eth5", "router_chi_nhanh_2:eth1"]   # day_tru_so_chi_nhanh_2: OSPF area 2 stub
+    - endpoints: ["router_bien:eth3", "router_nha_mang:eth1"]   # day_bien_nha_mang: eBGP AS65001–AS65000 (nhà mạng 1, chính)
+    - endpoints: ["router_bien:eth4", "router_nha_mang_2:eth1"]   # day_bien_nha_mang_2: eBGP AS65001–AS65002 (nhà mạng 2, dự phòng)
+    - endpoints: ["router_nha_mang:eth3", "router_nha_mang_2:eth2"]   # day_hai_nha_mang: eBGP AS65000–AS65002 (giữa hai nhà mạng)
+    - endpoints: ["router_tru_so:eth3", "switch_tru_so:eth1"]   # day_trunk_tru_so: Trunk 802.1Q VLAN 10/11/12
+    - endpoints: ["switch_tru_so:eth2", "may_ke_toan:eth1"]   # day_ke_toan: Access VLAN 10
+    - endpoints: ["switch_tru_so:eth3", "may_kinh_doanh:eth1"]   # day_kinh_doanh: Access VLAN 11
+    - endpoints: ["switch_tru_so:eth4", "may_ky_thuat:eth1"]   # day_ky_thuat: Access VLAN 12
+    - endpoints: ["router_tru_so:eth4", "switch_may_chu:sw_tru_so"]   # day_tru_so_switch: LAN máy chủ
+    - endpoints: ["may_chu_web:eth1", "switch_may_chu:sw_web"]   # day_web_switch: LAN máy chủ
+    - endpoints: ["may_chu_dns:eth1", "switch_may_chu:sw_dns"]   # day_dns_switch: LAN máy chủ
+    - endpoints: ["router_chi_nhanh:eth3", "may_tinh_chi_nhanh:eth1"]   # day_lan_chi_nhanh: LAN chi nhánh 1
+    - endpoints: ["router_chi_nhanh_2:eth2", "may_tinh_chi_nhanh_2:eth1"]   # day_lan_chi_nhanh_2: LAN chi nhánh 2
+    - endpoints: ["router_nha_mang:eth2", "may_ngoai_internet:eth1"]   # day_nha_mang_internet: "Internet"

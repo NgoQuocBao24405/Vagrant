@@ -1,18 +1,25 @@
-; Zone viqora.lab – nhớ TĂNG serial mỗi lần sửa (YYYYMMDDnn)
+; Zone viqora.lab – Công ty Cổ phần Viqora (Tên giả định dùng cho đồ án, không liên quan doanh nghiệp có thật.)
+; SINH TỰ ĐỘNG từ network/viqora.yml bằng scripts/generate_configs.py – không sửa tay.
 $TTL 300
-@                   IN SOA ns1.viqora.lab. admin.viqora.lab. ( 2026111701 3600 600 86400 300 )
-                    IN NS  ns1.viqora.lab.
+@ IN SOA ns1.viqora.lab. admin.viqora.lab. ( 2026122001 3600 600 86400 300 )
+  IN NS  ns1.viqora.lab.
 ; Tên dịch vụ
-ns1                 IN A     192.168.20.53
-web                 IN A     192.168.20.10
-www                 IN CNAME web
-inet                IN A     198.51.100.10
+ns1                    IN A     192.168.20.53
+web                    IN A     192.168.20.10
+www                    IN CNAME web
+inet                   IN A     198.51.100.10
 ; Tên thiết bị (trùng tên node trong topology/viqora.clab.yml)
-may_chu_dns         IN A     192.168.20.53
-may_chu_web         IN A     192.168.20.10
-may_tinh_tru_so     IN A     192.168.10.100
-may_tinh_chi_nhanh  IN A     192.168.30.100
-may_ngoai_internet  IN A     198.51.100.10
-router_tru_so       IN A     10.255.0.1
-router_chi_nhanh    IN A     10.255.0.2
-router_bien         IN A     10.255.0.3
+may_ke_toan            IN A     192.168.10.100
+may_kinh_doanh         IN A     192.168.11.100
+may_ky_thuat           IN A     192.168.12.100
+may_tinh_chi_nhanh     IN A     192.168.30.100
+may_tinh_chi_nhanh_2   IN A     192.168.40.100
+may_ngoai_internet     IN A     198.51.100.10
+may_chu_web            IN A     192.168.20.10
+may_chu_dns            IN A     192.168.20.53
+router_tru_so          IN A     10.255.0.1
+router_chi_nhanh       IN A     10.255.0.2
+router_chi_nhanh_2     IN A     10.255.0.5
+router_bien            IN A     10.255.0.3
+router_nha_mang        IN A     10.255.0.4
+router_nha_mang_2      IN A     10.255.0.6

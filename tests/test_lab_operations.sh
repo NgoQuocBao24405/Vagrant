@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# test_lab_operations.sh – kiểm thử tuần 6 (TC10, TC11, TC12, TC13, TC18, TC19) và lưu bằng chứng.
+# test_lab_operations.sh – kiểm thử vận hành lab (TC10, TC11, TC12, TC13, TC18, TC19) và lưu bằng chứng:
+#   kiểm tra cú pháp topology, triển khai, hội tụ OSPF, truy cập thiết bị, thay đổi cấu hình qua mã.
 # Chạy trong VM:  cd /vagrant && bash tests/test_lab_operations.sh
 # Mỗi TC in PASS/FAIL; log đầy đủ ở docs/evidence/W6_<TC>.log. Exit code = số TC FAIL.
 set -uo pipefail
@@ -27,8 +28,8 @@ run containerlab validate -t "$LEG"; rc=$?
 [ "$rc" -ne 0 ] && r=0 || r=1
 result TC11 $r "bản có extras bị báo lỗi (exit=$rc)"
 
-# ---------- TC12: deploy đủ 9 container + switch_may_chu 3 cổng ----------
-start_tc TC12 "deploy lab viqora: 9 container + switch_may_chu 3 cổng"
+# ---------- TC12: deploy đủ 15 container + switch_may_chu 3 cổng ----------
+start_tc TC12 "deploy lab viqora: 15 container (6 router, 1 switch, 8 máy) + switch_may_chu 3 cổng"
 containerlab destroy -t "$TOPO" >/dev/null 2>&1 || true
 t0=$(date +%s); run ./scripts/deploy_network.sh; drc=$?; T_DEPLOY_END=$(date +%s)
 log "thoi_gian_deploy=$((T_DEPLOY_END-t0))s"
@@ -37,7 +38,7 @@ n=$(docker ps --filter label=containerlab=viqora --format '{{.Names}}' | wc -l)
 p=$(bridge link 2>/dev/null | grep -c 'master switch_may_chu')
 run bash -c "bridge link | grep switch_may_chu"
 log "so_container=$n  so_cong_br_srv=$p  deploy_exit=$drc"
-[ "$drc" = 0 ] && [ "$n" = 9 ] && [ "$p" = 3 ]; result TC12 $? "9 container, switch_may_chu $p cổng"
+[ "$drc" = 0 ] && [ "$n" = 15 ] && [ "$p" = 3 ]; result TC12 $? "$n container, switch_may_chu $p cổng"
 
 # ---------- TC13: OSPF hai vùng hội tụ ----------
 start_tc TC13 "OSPF: mỗi router 2 neighbor Full, router_chi_nhanh có route liên vùng tới LAN HQ"
@@ -76,16 +77,22 @@ run bash -c "curl -s -o /dev/null -w 'graph web http_code=%{http_code}\n' http:/
 log "Mo tren Windows: http://192.168.56.10:50080 trong luc chay: containerlab graph -t $TOPO"
 result TC18 $ok "ssh port, ssh router_tru_so, exec, graph đều phản hồi"
 
-# ---------- TC19: cấu hình là mã (save -> destroy -> deploy giữ thay đổi) ----------
-start_tc TC19 "sửa trên router, backup_router_configs.sh, destroy, deploy lại vẫn còn thay đổi"
-run docker exec router_tru_so vtysh -c "conf t" -c "interface eth3" -c "description TEST-TC19" -c "end" -c "write memory"
-run ./scripts/backup_router_configs.sh
+# ---------- TC19: thay đổi cấu hình qua mã (sửa dữ liệu -> sinh -> triển khai lại) ----------
+start_tc TC19 "sửa mô tả cổng trong network/viqora.yml, sinh cấu hình, triển khai lại: router có mô tả mới"
+cp network/viqora.yml /tmp/viqora.yml.bak
+run sed -i 's/desc: "day_trunk_tru_so toi switch_tru_so eth1 (trunk VLAN 10,11,12)"/desc: "TEST-TC19 trunk VLAN 10,11,12"/' network/viqora.yml
+run python3 scripts/generate_configs.py
 run git --no-pager diff --stat configs/
 run git --no-pager diff configs/router_tru_so/frr.conf
 run ./scripts/destroy_network.sh
 run ./scripts/deploy_network.sh
-run bash -c "docker exec router_tru_so vtysh -c 'show running-config' | grep -B1 -A3 TEST-TC19"
-docker exec router_tru_so vtysh -c "show running-config" | grep -q TEST-TC19; result TC19 $? "description TEST-TC19 còn sau destroy/deploy"
+run bash -c "docker exec router_tru_so vtysh -c 'show running-config' | grep -B1 -A2 TEST-TC19"
+kq=$(docker exec router_tru_so vtysh -c "show running-config"); grep -q TEST-TC19 <<<"$kq"; rc=$?
+# Hoàn nguyên dữ liệu và cấu hình như cũ
+cp /tmp/viqora.yml.bak network/viqora.yml && run python3 scripts/generate_configs.py
+run ./scripts/destroy_network.sh
+run ./scripts/deploy_network.sh
+result TC19 $rc "mô tả TEST-TC19 sửa trong dữ liệu xuất hiện trên router sau khi triển khai lại; đã hoàn nguyên"
 
 # ---------- Tổng kết ----------
 CUR="$EV/W6_summary.log"; : > "$CUR"

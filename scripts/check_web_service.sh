@@ -14,7 +14,7 @@ echo "${M}Đứng ở từng máy trong lab: hỏi DNS → gọi máy chủ web 
 echo
 echo "  ${B}$(pad "Máy đứng gọi" 20) $(pad "DNS trả về" 15) $(pad "HTTP" 9) $(pad "Thời gian" 10) Máy chủ thấy bạn là${R}"
 echo "  $(printf '─%.0s' $(seq 1 92))"
-for may in may_tinh_chi_nhanh may_tinh_tru_so may_ngoai_internet; do
+for may in may_ke_toan may_tinh_chi_nhanh may_tinh_chi_nhanh_2 may_ngoai_internet; do
   ip=$(docker exec "$may" dig +short +time=2 +tries=1 "$TEN" 2>/dev/null | grep -E '^[0-9.]+$' | head -1)
   [ -z "$ip" ] && ip="không thấy tên"
   kq=$(docker exec "$may" curl -s --max-time 4 -w '\n@@%{http_code} %{time_total}' "http://$TEN" 2>/dev/null)

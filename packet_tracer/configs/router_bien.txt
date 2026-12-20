@@ -1,0 +1,83 @@
+! router_bien – Router biên: ABR (area 0/1) + ASBR, BGP với hai nhà mạng
+! Cấu hình Cisco IOS cho Packet Tracer, SINH TỰ ĐỘNG từ network/viqora.yml (scripts/generate_configs.py).
+! Cách dùng: mở router trong Packet Tracer > tab CLI > dán toàn bộ nội dung file này.
+enable
+configure terminal
+hostname router_bien
+no ip domain-lookup
+interface Loopback0
+ ip address 10.255.0.3 255.255.255.255
+interface GigabitEthernet0/0
+ description day_tru_so_bien toi router_tru_so eth1
+ ip address 10.0.0.2 255.255.255.252
+ ip ospf cost 10
+ no shutdown
+interface GigabitEthernet0/1
+ description day_bien_chi_nhanh toi router_chi_nhanh eth2
+ ip address 10.0.0.10 255.255.255.252
+ ip ospf cost 10
+ no shutdown
+interface GigabitEthernet0/2
+ description day_bien_nha_mang toi router_nha_mang eth1 (nha mang 1, duong chinh)
+ ip address 203.0.113.2 255.255.255.252
+ no shutdown
+interface GigabitEthernet1/0
+ description day_bien_nha_mang_2 toi router_nha_mang_2 eth1 (nha mang 2, du phong)
+ ip address 203.0.113.6 255.255.255.252
+ no shutdown
+router ospf 1
+ router-id 10.255.0.3
+ network 10.0.0.0 0.0.0.3 area 0
+ network 10.0.0.8 0.0.0.3 area 1
+ network 10.255.0.3 0.0.0.0 area 0
+ default-information originate
+ exit
+ip prefix-list PL_NHA_MANG_1_IN seq 10 permit 0.0.0.0/0
+ip prefix-list PL_NHA_MANG_1_IN seq 20 permit 198.51.100.0/24
+ip prefix-list PL_NHA_MANG_1_OUT seq 10 permit 192.168.10.0/24
+ip prefix-list PL_NHA_MANG_1_OUT seq 20 permit 192.168.11.0/24
+ip prefix-list PL_NHA_MANG_1_OUT seq 30 permit 192.168.12.0/24
+ip prefix-list PL_NHA_MANG_1_OUT seq 40 permit 192.168.20.0/24
+ip prefix-list PL_NHA_MANG_1_OUT seq 50 permit 192.168.30.0/24
+ip prefix-list PL_NHA_MANG_1_OUT seq 60 permit 192.168.40.0/24
+ip prefix-list PL_NHA_MANG_2_IN seq 10 permit 0.0.0.0/0
+ip prefix-list PL_NHA_MANG_2_IN seq 20 permit 198.51.100.0/24
+ip prefix-list PL_NHA_MANG_2_OUT seq 10 permit 192.168.10.0/24
+ip prefix-list PL_NHA_MANG_2_OUT seq 20 permit 192.168.11.0/24
+ip prefix-list PL_NHA_MANG_2_OUT seq 30 permit 192.168.12.0/24
+ip prefix-list PL_NHA_MANG_2_OUT seq 40 permit 192.168.20.0/24
+ip prefix-list PL_NHA_MANG_2_OUT seq 50 permit 192.168.30.0/24
+ip prefix-list PL_NHA_MANG_2_OUT seq 60 permit 192.168.40.0/24
+route-map RM_NHA_MANG_1_IN permit 10
+ match ip address prefix-list PL_NHA_MANG_1_IN
+ set local-preference 200
+ exit
+route-map RM_NHA_MANG_1_OUT permit 10
+ match ip address prefix-list PL_NHA_MANG_1_OUT
+ exit
+route-map RM_NHA_MANG_2_IN permit 10
+ match ip address prefix-list PL_NHA_MANG_2_IN
+ exit
+route-map RM_NHA_MANG_2_OUT permit 10
+ match ip address prefix-list PL_NHA_MANG_2_OUT
+ set as-path prepend 65001 65001 65001
+ exit
+router bgp 65001
+ bgp router-id 10.255.0.3
+ neighbor 203.0.113.1 remote-as 65000
+ neighbor 203.0.113.1 description router_nha_mang AS65000 (duong chinh)
+ neighbor 203.0.113.1 route-map RM_NHA_MANG_1_IN in
+ neighbor 203.0.113.1 route-map RM_NHA_MANG_1_OUT out
+ neighbor 203.0.113.5 remote-as 65002
+ neighbor 203.0.113.5 description router_nha_mang_2 AS65002 (du phong)
+ neighbor 203.0.113.5 route-map RM_NHA_MANG_2_IN in
+ neighbor 203.0.113.5 route-map RM_NHA_MANG_2_OUT out
+ network 192.168.10.0 mask 255.255.255.0
+ network 192.168.11.0 mask 255.255.255.0
+ network 192.168.12.0 mask 255.255.255.0
+ network 192.168.20.0 mask 255.255.255.0
+ network 192.168.30.0 mask 255.255.255.0
+ network 192.168.40.0 mask 255.255.255.0
+ exit
+end
+write memory

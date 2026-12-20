@@ -43,8 +43,9 @@ ospf_full()  { [ "$(docker exec "$1" vtysh -c 'show ip ospf neighbor json' \
 bgp_up()     { docker exec "$1" vtysh -c 'show bgp summary json' \
                  | jq -e '[.ipv4Unicast.peers[].state] | length > 0 and all(. == "Established")' >/dev/null; }
 co_tuyen()   { docker exec "$1" vtysh -c "show ip route $2 json" | jq -e 'length > 0' >/dev/null; }
-lab_hoi_tu() { ospf_full router_tru_so 2 && ospf_full router_chi_nhanh 2 && ospf_full router_bien 2 \
-                 && bgp_up router_bien && co_tuyen router_chi_nhanh 0.0.0.0/0 \
+lab_hoi_tu() { ospf_full router_tru_so 3 && ospf_full router_chi_nhanh 2 && ospf_full router_bien 2 \
+                 && ospf_full router_chi_nhanh_2 1 && bgp_up router_bien && bgp_up router_nha_mang_2 \
+                 && co_tuyen router_chi_nhanh 0.0.0.0/0 && co_tuyen router_chi_nhanh_2 0.0.0.0/0 \
                  && co_tuyen router_chi_nhanh 192.168.20.0/24; }
 
 # Khoảng mất kết nối dài nhất (giây) từ đầu ra ping chu kỳ $2 giây: dựa trên số thứ tự icmp_seq

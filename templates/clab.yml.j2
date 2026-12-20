@@ -1,0 +1,105 @@
+# Lab "{{ m.company.lab }}" – mạng {{ m.company.name }}: trụ sở (3 VLAN + LAN máy chủ), 2 chi nhánh, 2 nhà mạng.
+# SINH TỰ ĐỘNG từ network/viqora.yml bằng scripts/generate_configs.py – không sửa tay.
+# Dựng lab trong máy ảo:  cd /vagrant && ./scripts/deploy_network.sh
+# Bảng địa chỉ IP: docs/ip_address_plan.md
+name: {{ m.company.lab }}
+# prefix "": tên container = tên thiết bị (vd router_tru_so), không có tiền tố clab-{{ m.company.lab }}-
+prefix: ""
+
+mgmt:
+  network: {{ m.mgmt.network }}
+  ipv4-subnet: {{ m.mgmt.subnet }}
+
+topology:
+  groups:
+    routers:
+      kind: frr
+      image: {{ m.images.router }}
+      # configs/ được sinh từ network/viqora.yml: mỗi lần dựng lab đều nạp lại đúng file đó.
+      enforce-startup-config: true
+    hosts:
+      kind: linux
+      image: {{ m.images.host }}
+
+  nodes:
+{% for name, r in routers.items() %}
+    {{ name }}:
+      group: routers
+      mgmt-ipv4: {{ r.mgmt }}
+      startup-config: ../configs/{{ name }}/frr.conf
+      daemons: [{{ ([ "ospfd" ] if r.ospf_networks else []) | join(", ") }}{{ ", " if r.ospf_networks and r.bgp else "" }}{{ "bgpd" if r.bgp else "" }}]
+{% set subs = r.iface_list | selectattr("vlan", "defined") | list %}
+{% if subs %}
+      # Sub-interface 802.1Q cho định tuyến liên VLAN (router-on-a-stick)
+      exec:
+{% for s in subs %}
+        - ip link add link {{ s.name.split(".")[0] }} name {{ s.name }} type vlan id {{ s.vlan }}
+        - ip link set {{ s.name }} up
+{% endfor %}
+{% endif %}
+{% endfor %}
+
+{% for name, s in m.switches.items() %}
+{% if s.kind == "bridge" %}
+    {{ name }}:
+      kind: bridge            # Linux bridge trên máy ảo, deploy_network.sh tạo trước
+{% else %}
+    {{ name }}:
+      # {{ s.role }}: Linux bridge bật lọc VLAN chạy trong container
+      group: hosts
+      mgmt-ipv4: {{ s.mgmt }}
+      exec:
+        - ip link add br0 type bridge vlan_filtering 1 vlan_default_pvid 0
+{% for p, d in s.ports.items() %}
+        - ip link set {{ p }} master br0
+{% if d.trunk is defined %}
+{% for v in d.trunk %}
+        - bridge vlan add dev {{ p }} vid {{ v }}
+{% endfor %}
+{% else %}
+        - bridge vlan add dev {{ p }} vid {{ d.access }} pvid untagged
+{% endif %}
+        - ip link set {{ p }} up
+{% endfor %}
+        - ip link set br0 up
+{% endif %}
+
+{% endfor %}
+{% for name, h in m.hosts.items() %}
+    {{ name }}:
+{% if h.image is defined %}
+      kind: linux
+      image: {{ m.images[h.image] }}
+{% else %}
+      group: hosts
+{% endif %}
+      mgmt-ipv4: {{ h.mgmt }}
+{% if h.ports is defined %}
+      # Mở web từ Windows: http://192.168.56.10:8080 (cổng 8080 của máy ảo -> cổng 80 của {{ name }})
+      ports: {{ h.ports | tojson }}
+{% endif %}
+{% if h.binds is defined %}
+      binds:
+{% for b in h.binds %}
+        - {{ b }}
+{% endfor %}
+{% endif %}
+      exec:
+        - ip link set eth1 up
+        - ip addr add {{ h.ip }} dev eth1
+        - ip route replace default via {{ h.gw }} dev eth1
+{% if h.dns is not defined or h.dns %}
+        - sh -c "echo 'nameserver 192.168.20.53' > /etc/resolv.conf"
+{% endif %}
+{% if h.iperf_server is defined and h.iperf_server %}
+        - iperf3 -s -D
+{% endif %}
+{% for e in h.extra_exec | default([]) %}
+        - {{ e }}
+{% endfor %}
+{% endfor %}
+
+  links:
+{% for l in m.links %}
+    - endpoints: ["{{ l.a }}", "{{ l.b }}"]   # {{ l.name }}: {{ l.purpose }}
+{% endfor %}

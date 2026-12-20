@@ -1,0 +1,87 @@
+!
+frr version 10.7.1_git
+frr defaults traditional
+hostname {{ r.name }}
+no ipv6 forwarding
+service integrated-vtysh-config
+!
+{% for pl in r.prefix_lists %}
+{% for e in pl.entries %}
+ip prefix-list {{ pl.name }} seq {{ loop.index * 10 }} permit {{ e }}
+{% endfor %}
+{% endfor %}
+{% if r.prefix_lists %}
+!
+{% endif %}
+{% for rm in r.route_maps %}
+route-map {{ rm.name }} permit 10
+ match ip address prefix-list {{ rm.plist }}
+{% if rm.prepend %}
+ set as-path prepend {{ rm.prepend }}
+{% endif %}
+{% if rm.local_pref %}
+ set local-preference {{ rm.local_pref }}
+{% endif %}
+exit
+!
+{% endfor %}
+{% for i in r.iface_list %}
+interface {{ i.name }}
+ description {{ i.desc }}
+{% if i.ip is defined %}
+ ip address {{ i.ip }}
+{% endif %}
+{% if i.cost is defined %}
+ ip ospf cost {{ i.cost }}
+{% endif %}
+{% if i.p2p is defined and i.p2p %}
+ ip ospf network point-to-point
+{% endif %}
+{% if i.passive is defined and i.passive %}
+ ip ospf passive
+{% endif %}
+exit
+!
+{% endfor %}
+interface lo
+ ip address {{ r.loopback }}/32
+exit
+!
+{% if r.bgp %}
+router bgp {{ r.bgp.asn }}
+ bgp router-id {{ r.loopback }}
+{% for n in r.bgp.neighbors %}
+ neighbor {{ n.ip }} remote-as {{ n.asn }}
+ neighbor {{ n.ip }} description {{ n.desc }}
+{% endfor %}
+ !
+ address-family ipv4 unicast
+{% for p in r.bgp.networks %}
+  network {{ p }}
+{% endfor %}
+{% for n in r.bgp.neighbors %}
+{% if n.default_originate is defined and n.default_originate %}
+  neighbor {{ n.ip }} default-originate
+{% endif %}
+  neighbor {{ n.ip }} route-map {{ n.rm_in }} in
+  neighbor {{ n.ip }} route-map {{ n.rm_out }} out
+{% endfor %}
+ exit-address-family
+exit
+!
+{% endif %}
+{% if r.ospf_networks %}
+router ospf
+ ospf router-id {{ r.loopback }}
+{% for net, area in r.ospf_networks %}
+ network {{ net }} area {{ area }}
+{% endfor %}
+{% for a in r.stub_areas %}
+ area {{ a }} stub
+{% endfor %}
+{% if r.default_originate %}
+ default-information originate
+{% endif %}
+exit
+!
+{% endif %}

@@ -1,0 +1,13 @@
+; Zone {{ m.company.domain }} – {{ m.company.name }} ({{ m.company.note }})
+; SINH TỰ ĐỘNG từ network/viqora.yml bằng scripts/generate_configs.py – không sửa tay.
+$TTL 300
+@ IN SOA ns1.{{ m.company.domain }}. admin.{{ m.company.domain }}. ( {{ m.dns.serial }} 3600 600 86400 300 )
+  IN NS  ns1.{{ m.company.domain }}.
+; Tên dịch vụ
+{% for rec in m.dns.records %}
+{{ "%-22s"|format(rec.name) }} IN {{ "%-5s"|format(rec.type) }} {{ rec.value }}
+{% endfor %}
+; Tên thiết bị (trùng tên node trong topology/{{ m.company.lab }}.clab.yml)
+{% for name, typ, val in records %}
+{{ "%-22s"|format(name) }} IN {{ "%-5s"|format(typ) }} {{ val }}
+{% endfor %}

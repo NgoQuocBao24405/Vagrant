@@ -1,0 +1,48 @@
+! router_nha_mang_2 – Nhà mạng 2 (ISP, AS65002): đường dự phòng
+! Cấu hình Cisco IOS cho Packet Tracer, SINH TỰ ĐỘNG từ network/viqora.yml (scripts/generate_configs.py).
+! Cách dùng: mở router trong Packet Tracer > tab CLI > dán toàn bộ nội dung file này.
+enable
+configure terminal
+hostname router_nha_mang_2
+no ip domain-lookup
+interface Loopback0
+ ip address 10.255.0.6 255.255.255.255
+interface GigabitEthernet0/0
+ description day_bien_nha_mang_2 toi router_bien eth4 (khach hang Viqora)
+ ip address 203.0.113.5 255.255.255.252
+ no shutdown
+interface GigabitEthernet0/1
+ description day_hai_nha_mang toi router_nha_mang eth3
+ ip address 203.0.113.10 255.255.255.252
+ no shutdown
+ip prefix-list PL_KHACH_VIQORA_IN seq 10 permit 192.168.0.0/16 le 24
+ip prefix-list PL_KHACH_VIQORA_OUT seq 10 permit 0.0.0.0/0
+ip prefix-list PL_KHACH_VIQORA_OUT seq 20 permit 198.51.100.0/24
+ip prefix-list PL_NHA_MANG_1_IN seq 10 permit 0.0.0.0/0 le 32
+ip prefix-list PL_NHA_MANG_1_OUT seq 10 permit 0.0.0.0/0 le 32
+route-map RM_KHACH_VIQORA_IN permit 10
+ match ip address prefix-list PL_KHACH_VIQORA_IN
+ exit
+route-map RM_KHACH_VIQORA_OUT permit 10
+ match ip address prefix-list PL_KHACH_VIQORA_OUT
+ exit
+route-map RM_NHA_MANG_1_IN permit 10
+ match ip address prefix-list PL_NHA_MANG_1_IN
+ exit
+route-map RM_NHA_MANG_1_OUT permit 10
+ match ip address prefix-list PL_NHA_MANG_1_OUT
+ exit
+router bgp 65002
+ bgp router-id 10.255.0.6
+ neighbor 203.0.113.6 remote-as 65001
+ neighbor 203.0.113.6 description router_bien AS65001 (Viqora)
+ neighbor 203.0.113.6 default-originate
+ neighbor 203.0.113.6 route-map RM_KHACH_VIQORA_IN in
+ neighbor 203.0.113.6 route-map RM_KHACH_VIQORA_OUT out
+ neighbor 203.0.113.9 remote-as 65000
+ neighbor 203.0.113.9 description router_nha_mang AS65000 (doi tac)
+ neighbor 203.0.113.9 route-map RM_NHA_MANG_1_IN in
+ neighbor 203.0.113.9 route-map RM_NHA_MANG_1_OUT out
+ exit
+end
+write memory

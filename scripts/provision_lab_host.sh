@@ -69,7 +69,7 @@ usermod -aG clab_admins vagrant
 
 # ---------- 3. Công cụ phụ ----------
 log "Cai cong cu phu"
-apt-get install -y -q jq bc dnsutils tcpdump tree >/dev/null
+apt-get install -y -q jq bc dnsutils tcpdump tree python3-yaml python3-jinja2 >/dev/null   # python3-*: bộ sinh cấu hình
 
 # Thư mục runtime của lab nằm trên ext4 của VM, KHÔNG nằm trên /vagrant (vboxsf)
 install -d -o vagrant -g vagrant /home/vagrant/clab-runtime

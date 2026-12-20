@@ -1,86 +1,82 @@
-# Kế hoạch địa chỉ IP – lab "viqora"
+# Quy hoạch địa chỉ IP – Công ty Cổ phần Viqora
 
-Nguồn sự thật duy nhất: mọi `frr.conf`, lệnh `exec` trong topology và zone DNS đều suy ra từ bảng này.
+> Tên giả định dùng cho đồ án, không liên quan doanh nghiệp có thật.
+> File này SINH TỰ ĐỘNG từ `network/viqora.yml` bằng `scripts/generate_configs.py` – muốn đổi thì sửa file dữ liệu rồi chạy lại bộ sinh.
 
 ## Hạ tầng
 
 | Mạng | Dải | Ghi chú |
 |---|---|---|
-| VirtualBox NAT (NIC1) | 10.0.2.0/24 | VM ra Internet; SSH qua 127.0.0.1:2222 |
-| Host-only (NIC2) | 192.168.56.0/24 | Windows .1, VM `may-ao-lab` .10 |
-| Mgmt containerlab `clab` | 172.20.20.0/24 | GW 172.20.20.1 = VM |
-| Compose `svc-test` | Docker tự cấp | chỉ để chạy thử |
+| VirtualBox NAT (NIC1) | 10.0.2.0/24 | máy ảo ra Internet; SSH qua 127.0.0.1:2222 |
+| Host-only (NIC2) | 192.168.56.0/24 | Windows .1, máy ảo `may-ao-lab` .10 |
+| Quản lý ContainerLab `clab` | 172.20.20.0/24 | gateway 172.20.20.1 = máy ảo |
 
-## Liên kết
+## VLAN trụ sở
+
+| VLAN | Tên | Phòng ban | Dải | Gateway |
+|---|---|---|---|---|
+| 10 | `ke_toan` | Kế toán | 192.168.10.0/24 | router_tru_so eth3.10 |
+| 11 | `kinh_doanh` | Kinh doanh | 192.168.11.0/24 | router_tru_so eth3.11 |
+| 12 | `ky_thuat` | Kỹ thuật | 192.168.12.0/24 | router_tru_so eth3.12 |
+
+## Dây nối
 
 | Tên dây | Đầu A | Đầu B | Mạng | Vai trò |
 |---|---|---|---|---|
-| day_tru_so_bien | router_tru_so eth1 10.0.0.1/30 | router_bien eth1 10.0.0.2/30 | 10.0.0.0/30 | OSPF area 0 |
-| day_tru_so_chi_nhanh | router_tru_so eth2 10.0.0.5/30 | router_chi_nhanh eth1 10.0.0.6/30 | 10.0.0.4/30 | OSPF area 1 (đường chính Branch–HQ) |
-| day_bien_chi_nhanh | router_chi_nhanh eth2 10.0.0.9/30 | router_bien eth2 10.0.0.10/30 | 10.0.0.8/30 | OSPF area 1 (dự phòng, ra Internet) |
-| day_bien_nha_mang | router_bien eth3 203.0.113.2/30 | router_nha_mang eth1 203.0.113.1/30 | 203.0.113.0/30 | eBGP AS65001 ↔ AS65000 |
-| day_lan_tru_so | router_tru_so eth3 192.168.10.1/24 | may_tinh_tru_so eth1 .100 | 192.168.10.0/24 | LAN HQ người dùng |
-| day_tru_so_switch | router_tru_so eth4 192.168.20.1/24 | switch_may_chu sw_tru_so | 192.168.20.0/24 | LAN HQ máy chủ |
-| day_web_switch | may_chu_web eth1 192.168.20.10/24 | switch_may_chu sw_web | 192.168.20.0/24 | Web |
-| day_dns_switch | may_chu_dns eth1 192.168.20.53/24 | switch_may_chu sw_dns | 192.168.20.0/24 | DNS |
-| day_lan_chi_nhanh | router_chi_nhanh eth3 192.168.30.1/24 | may_tinh_chi_nhanh eth1 .100 | 192.168.30.0/24 | LAN Branch |
-| day_nha_mang_internet | router_nha_mang eth2 198.51.100.1/24 | may_ngoai_internet eth1 .10 | 198.51.100.0/24 | "Internet" |
+| `day_tru_so_bien` | router_tru_so eth1 | router_bien eth1 |  | OSPF area 0 |
+| `day_tru_so_chi_nhanh` | router_tru_so eth2 | router_chi_nhanh eth1 |  | OSPF area 1 (đường chính chi nhánh 1) |
+| `day_bien_chi_nhanh` | router_chi_nhanh eth2 | router_bien eth2 |  | OSPF area 1 (đường dự phòng chi nhánh 1) |
+| `day_tru_so_chi_nhanh_2` | router_tru_so eth5 | router_chi_nhanh_2 eth1 |  | OSPF area 2 stub |
+| `day_bien_nha_mang` | router_bien eth3 | router_nha_mang eth1 |  | eBGP AS65001–AS65000 (nhà mạng 1, chính) |
+| `day_bien_nha_mang_2` | router_bien eth4 | router_nha_mang_2 eth1 |  | eBGP AS65001–AS65002 (nhà mạng 2, dự phòng) |
+| `day_hai_nha_mang` | router_nha_mang eth3 | router_nha_mang_2 eth2 |  | eBGP AS65000–AS65002 (giữa hai nhà mạng) |
+| `day_trunk_tru_so` | router_tru_so eth3 | switch_tru_so eth1 |  | Trunk 802.1Q VLAN 10/11/12 |
+| `day_ke_toan` | switch_tru_so eth2 | may_ke_toan eth1 |  | Access VLAN 10 |
+| `day_kinh_doanh` | switch_tru_so eth3 | may_kinh_doanh eth1 |  | Access VLAN 11 |
+| `day_ky_thuat` | switch_tru_so eth4 | may_ky_thuat eth1 |  | Access VLAN 12 |
+| `day_tru_so_switch` | router_tru_so eth4 | switch_may_chu sw_tru_so |  | LAN máy chủ |
+| `day_web_switch` | may_chu_web eth1 | switch_may_chu sw_web |  | LAN máy chủ |
+| `day_dns_switch` | may_chu_dns eth1 | switch_may_chu sw_dns |  | LAN máy chủ |
+| `day_lan_chi_nhanh` | router_chi_nhanh eth3 | may_tinh_chi_nhanh eth1 |  | LAN chi nhánh 1 |
+| `day_lan_chi_nhanh_2` | router_chi_nhanh_2 eth2 | may_tinh_chi_nhanh_2 eth1 |  | LAN chi nhánh 2 |
+| `day_nha_mang_internet` | router_nha_mang eth2 | may_ngoai_internet eth1 |  | "Internet" |
 
-## Node
+## Router
 
-| Node | Image | Mgmt | Loopback / IP | Vai trò |
+| Router | Vai trò | Loopback / router-id | Quản lý | Cổng: địa chỉ |
 |---|---|---|---|---|
-| router_tru_so | FRR 10.7.1 | 172.20.20.11 | 10.255.0.1 | ABR (area 0/1) |
-| router_chi_nhanh | FRR 10.7.1 | 172.20.20.12 | 10.255.0.2 | router trong area 1 |
-| router_bien | FRR 10.7.1 | 172.20.20.13 | 10.255.0.3 | ABR + ASBR, eBGP AS65001 |
-| router_nha_mang | FRR 10.7.1 | 172.20.20.14 | 10.255.0.4 | ISP AS65000, phát default |
-| may_tinh_tru_so | netshoot v0.16 | 172.20.20.21 | 192.168.10.100 | client HQ, iperf3 server |
-| may_tinh_chi_nhanh | netshoot v0.16 | 172.20.20.22 | 192.168.30.100 | client Branch |
-| may_ngoai_internet | netshoot v0.16 | 172.20.20.41 | 198.51.100.10 | máy "Internet" |
-| may_chu_web | viqora/web:1.0 | 172.20.20.31 | 192.168.20.10 | Nginx |
-| may_chu_dns | viqora/dns:1.0 | 172.20.20.32 | 192.168.20.53 | BIND9, zone viqora.lab |
+| `router_tru_so` | Router trụ sở: ABR nối area 0/1/2, định tuyến liên VLAN | 10.255.0.1 | 172.20.20.11 | eth1 10.0.0.1/30; eth2 10.0.0.5/30; eth3.10 192.168.10.1/24; eth3.11 192.168.11.1/24; eth3.12 192.168.12.1/24; eth4 192.168.20.1/24; eth5 10.0.0.13/30 |
+| `router_chi_nhanh` | Router chi nhánh 1 (area 1, hai đường lên: trụ sở và router biên) | 10.255.0.2 | 172.20.20.12 | eth1 10.0.0.6/30; eth2 10.0.0.9/30; eth3 192.168.30.1/24 |
+| `router_chi_nhanh_2` | Router chi nhánh 2 (area 2 stub, một đường lên trụ sở) | 10.255.0.5 | 172.20.20.15 | eth1 10.0.0.14/30; eth2 192.168.40.1/24 |
+| `router_bien` | Router biên: ABR (area 0/1) + ASBR, BGP với hai nhà mạng | 10.255.0.3 | 172.20.20.13 | eth1 10.0.0.2/30; eth2 10.0.0.10/30; eth3 203.0.113.2/30; eth4 203.0.113.6/30 |
+| `router_nha_mang` | Nhà mạng 1 (ISP, AS65000): đường chính, nối mạng Internet giả lập | 10.255.0.4 | 172.20.20.14 | eth1 203.0.113.1/30; eth2 198.51.100.1/24; eth3 203.0.113.9/30 |
+| `router_nha_mang_2` | Nhà mạng 2 (ISP, AS65002): đường dự phòng | 10.255.0.6 | 172.20.20.16 | eth1 203.0.113.5/30; eth2 203.0.113.10/30 |
 
-## Zone viqora.lab
+## Máy tính và máy chủ
 
-Tên dịch vụ: `ns1` 192.168.20.53 · `web` 192.168.20.10 · `www` → web · `inet` 198.51.100.10
+| Thiết bị | Vai trò | Địa chỉ | Gateway | Quản lý |
+|---|---|---|---|---|
+| `may_ke_toan` | Máy tính phòng Kế toán (VLAN 10) | 192.168.10.100/24 | 192.168.10.1 | 172.20.20.21 |
+| `may_kinh_doanh` | Máy tính phòng Kinh doanh (VLAN 11) | 192.168.11.100/24 | 192.168.11.1 | 172.20.20.23 |
+| `may_ky_thuat` | Máy tính phòng Kỹ thuật (VLAN 12) | 192.168.12.100/24 | 192.168.12.1 | 172.20.20.24 |
+| `may_tinh_chi_nhanh` | Máy tính chi nhánh 1 | 192.168.30.100/24 | 192.168.30.1 | 172.20.20.22 |
+| `may_tinh_chi_nhanh_2` | Máy tính chi nhánh 2 | 192.168.40.100/24 | 192.168.40.1 | 172.20.20.25 |
+| `may_ngoai_internet` | Máy ngoài Internet | 198.51.100.10/24 | 198.51.100.1 | 172.20.20.41 |
+| `may_chu_web` | Máy chủ Web nội bộ (Nginx) | 192.168.20.10/24 | 192.168.20.1 | 172.20.20.31 |
+| `may_chu_dns` | Máy chủ DNS nội bộ (BIND9) | 192.168.20.53/24 | 192.168.20.1 | 172.20.20.32 |
 
-Tên thiết bị: `may_chu_dns` .20.53 · `may_chu_web` .20.10 · `may_tinh_tru_so` 192.168.10.100 · `may_tinh_chi_nhanh` 192.168.30.100 · `may_ngoai_internet` 198.51.100.10 · `router_tru_so/router_chi_nhanh/router_bien` 10.255.0.1/2/3
+## BGP
 
-## Bảng đổi tên (17/11/2026)
+| Router | AS | Láng giềng | Chính sách |
+|---|---|---|---|
+| `router_bien` | 65001 | 203.0.113.1 AS65000 (router_nha_mang AS65000 (duong chinh)) | nhận: local-pref 200;  |
+| `router_bien` | 65001 | 203.0.113.5 AS65002 (router_nha_mang_2 AS65002 (du phong)) | gửi: prepend 3 lần;  |
+| `router_nha_mang` | 65000 | 203.0.113.2 AS65001 (router_bien AS65001 (Viqora)) | phát default |
+| `router_nha_mang` | 65000 | 203.0.113.10 AS65002 (router_nha_mang_2 AS65002 (doi tac)) |  |
+| `router_nha_mang_2` | 65002 | 203.0.113.6 AS65001 (router_bien AS65001 (Viqora)) | phát default |
+| `router_nha_mang_2` | 65002 | 203.0.113.9 AS65000 (router_nha_mang AS65000 (doi tac)) |  |
 
-Tên cũ chỉ còn trong các file bằng chứng `docs/evidence/` ghi trước ngày đổi.
+## Tên miền `viqora.lab`
 
-| Loại | Tên cũ | Tên mới |
-|---|---|---|
-| Router trụ sở (ABR) | r-hq | router_tru_so |
-| Router chi nhánh | r-br | router_chi_nhanh |
-| Router biên (ABR + ASBR) | r-edge | router_bien |
-| Router nhà mạng (ISP) | r-isp | router_nha_mang |
-| Máy tính trụ sở | pc-hq1 | may_tinh_tru_so |
-| Máy tính chi nhánh | pc-br1 | may_tinh_chi_nhanh |
-| Máy chủ web | srv-web | may_chu_web |
-| Máy chủ DNS | srv-dns | may_chu_dns |
-| Máy ngoài Internet | inet-host | may_ngoai_internet |
-| Switch LAN máy chủ (bridge) | br-srv | switch_may_chu |
-| Cổng bridge | p1-rhq / p2-web / p3-dns | sw_tru_so / sw_web / sw_dns |
-| Tên container | clab-viqora-&lt;node&gt; | &lt;node&gt; (topology đặt `prefix: ""`) |
-| Dây | L01 | day_tru_so_bien |
-| Dây | L02 | day_tru_so_chi_nhanh |
-| Dây | L03 | day_bien_chi_nhanh |
-| Dây | L04 | day_bien_nha_mang |
-| Dây | L05 | day_lan_tru_so |
-| Dây | L06 | day_tru_so_switch |
-| Dây | L07 | day_web_switch |
-| Dây | L08 | day_dns_switch |
-| Dây | L09 | day_lan_chi_nhanh |
-| Dây | L10 | day_nha_mang_internet |
-| Máy ảo (VM) | clab-host | may-ao-lab |
-| Script | scripts/deploy.sh | scripts/deploy_network.sh |
-| Script | scripts/destroy.sh | scripts/destroy_network.sh |
-| Script | scripts/save.sh | scripts/backup_router_configs.sh |
-| Script | scripts/provision.sh | scripts/provision_lab_host.sh |
-| Script | scripts/host-check.ps1 | scripts/check_windows_prerequisites.ps1 |
-| Script | scripts/box-archive.ps1 | scripts/archive_vagrant_box.ps1 |
-| Script (mới) | – | scripts/setup_router_ssh.sh |
-| Tài liệu | docs/ip-plan.md | docs/ip_address_plan.md |
-| Tài liệu | docs/weekly-log.md | docs/weekly_log.md |
+Tên dịch vụ: `ns1` → 192.168.20.53 · `web` → 192.168.20.10 · `www` → web · `inet` → 198.51.100.10
+Mỗi máy và router còn có tên trùng đúng tên thiết bị, ví dụ `may_chu_web.viqora.lab`, `router_tru_so.viqora.lab` (loopback).

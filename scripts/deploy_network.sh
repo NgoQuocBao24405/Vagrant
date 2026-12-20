@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# deploy_network.sh – dựng lab "viqora" bằng containerlab. Chạy trong VM: cd /vagrant && ./scripts/deploy_network.sh
+# deploy_network.sh – triển khai hạ tầng mạng Viqora (lab "viqora") bằng containerlab. Chạy trong VM: cd /vagrant && ./scripts/deploy_network.sh
 # Tham số thêm được chuyển thẳng cho containerlab, vd: ./scripts/deploy_network.sh --reconfigure
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -27,6 +27,9 @@ if docker ps -a --format '{{.Names}}' | grep -qxE 'router-(tru-so|chi-nhanh|bien
   containerlab destroy -t topology/viqora.clab.yml >/dev/null 2>&1 || true
 fi
 
+# 2d) Cấu hình router/DNS/topology phải khớp dữ liệu network/viqora.yml (ai sửa tay sẽ bị chặn ở đây)
+python3 scripts/generate_configs.py --check
+
 # 3) Dựng lab và đo thời gian
 start=$(date +%s)
 containerlab deploy -t topology/viqora.clab.yml "$@"
@@ -39,11 +42,11 @@ docker compose -f docker/edgeshark/compose.yaml up -d --quiet-pull >/dev/null 2>
   || echo "CANH BAO: khong chay duoc Edgeshark (docker compose -f docker/edgeshark/compose.yaml up -d)" >&2
 echo "Web noi bo tu Windows: http://192.168.56.10:8080"
 
-# 4) Chờ OSPF hội tụ (router_tru_so có 2 neighbor Full), tối đa 120 s
+# 4) Chờ OSPF hội tụ (router_tru_so – ABR 3 vùng – có 3 neighbor Full), tối đa 120 s
 echo "Cho OSPF hoi tu..."
 for i in $(seq 1 60); do
   n=$(docker exec router_tru_so vtysh -c "show ip ospf neighbor" 2>/dev/null | grep -c "Full" || true)
-  if [ "${n:-0}" -ge 2 ]; then echo "OSPF hoi tu sau ~$(( $(date +%s) - start )) s"; exit 0; fi
+  if [ "${n:-0}" -ge 3 ]; then echo "OSPF hoi tu sau ~$(( $(date +%s) - start )) s"; exit 0; fi
   sleep 2
 done
 echo "OSPF CHUA hoi tu sau 120 s – xem: docker exec router_tru_so vtysh -c 'show ip ospf neighbor'" >&2

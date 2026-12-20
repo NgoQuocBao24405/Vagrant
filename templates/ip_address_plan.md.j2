@@ -1,0 +1,61 @@
+# Quy hoạch địa chỉ IP – {{ m.company.name }}
+
+> {{ m.company.note }}
+> File này SINH TỰ ĐỘNG từ `network/viqora.yml` bằng `scripts/generate_configs.py` – muốn đổi thì sửa file dữ liệu rồi chạy lại bộ sinh.
+
+## Hạ tầng
+
+| Mạng | Dải | Ghi chú |
+|---|---|---|
+| VirtualBox NAT (NIC1) | 10.0.2.0/24 | máy ảo ra Internet; SSH qua 127.0.0.1:2222 |
+| Host-only (NIC2) | 192.168.56.0/24 | Windows .1, máy ảo `may-ao-lab` .10 |
+| Quản lý ContainerLab `{{ m.mgmt.network }}` | {{ m.mgmt.subnet }} | gateway 172.20.20.1 = máy ảo |
+
+## VLAN trụ sở
+
+| VLAN | Tên | Phòng ban | Dải | Gateway |
+|---|---|---|---|---|
+{% for vid, v in m.vlans.items() %}
+| {{ vid }} | `{{ v.name }}` | {{ v.label }} | {{ v.subnet }} | router_tru_so eth3.{{ vid }} |
+{% endfor %}
+
+## Dây nối
+
+| Tên dây | Đầu A | Đầu B | Mạng | Vai trò |
+|---|---|---|---|---|
+{% for l in m.links %}
+{% set a = l.a.split(":") %}{% set b = l.b.split(":") %}
+| `{{ l.name }}` | {{ a[0] }} {{ a[1] }} | {{ b[0] }} {{ b[1] }} | {{ l.subnet | default("") }} | {{ l.purpose }} |
+{% endfor %}
+
+## Router
+
+| Router | Vai trò | Loopback / router-id | Quản lý | Cổng: địa chỉ |
+|---|---|---|---|---|
+{% for name, r in routers.items() %}
+| `{{ name }}` | {{ r.role }} | {{ r.loopback }} | {{ r.mgmt }} | {% for i in r.iface_list if i.ip is defined %}{{ i.name }} {{ i.ip }}{{ "; " if not loop.last }}{% endfor %} |
+{% endfor %}
+
+## Máy tính và máy chủ
+
+| Thiết bị | Vai trò | Địa chỉ | Gateway | Quản lý |
+|---|---|---|---|---|
+{% for name, h in m.hosts.items() %}
+| `{{ name }}` | {{ h.role }} | {{ h.ip }} | {{ h.gw }} | {{ h.mgmt }} |
+{% endfor %}
+
+## BGP
+
+| Router | AS | Láng giềng | Chính sách |
+|---|---|---|---|
+{% for name, r in routers.items() if r.bgp %}
+{% for n in r.bgp.neighbors %}
+| `{{ name }}` | {{ r.bgp.asn }} | {{ n.ip }} AS{{ n.asn }} ({{ n.desc }}) | {% if n.import.local_pref is defined %}nhận: local-pref {{ n.import.local_pref }}; {% endif %}{% if n.export.prepend is defined %}gửi: prepend {{ n.export.prepend }} lần; {% endif %}{% if n.default_originate is defined and n.default_originate %}phát default{% endif %} |
+{% endfor %}
+{% endfor %}
+
+## Tên miền `{{ m.company.domain }}`
+
+Tên dịch vụ: {% for rec in m.dns.records %}`{{ rec.name }}` → {{ rec.value }}{{ " · " if not loop.last }}{% endfor %}
+
+Mỗi máy và router còn có tên trùng đúng tên thiết bị, ví dụ `may_chu_web.{{ m.company.domain }}`, `router_tru_so.{{ m.company.domain }}` (loopback).
