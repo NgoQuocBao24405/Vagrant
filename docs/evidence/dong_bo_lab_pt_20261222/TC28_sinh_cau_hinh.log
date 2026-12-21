@@ -1,0 +1,47 @@
+# TC28 – Bo sinh cau hinh tu network/viqora.yml: kiem tra du lieu, noi dung sinh ra, khong lech repo
+# thoi diem: 2026-12-21T18:10:15+00:00 | commit: acedc4a | containerlab: 0.82.0
+
+$ python3 -m unittest -v tests/test_generate_configs.py
+test_check_khong_lech (tests.test_generate_configs.TestKhongLechVoiRepo.test_check_khong_lech) ... ok
+test_cung_bgp_va_tuyen_tinh (tests.test_generate_configs.TestLabKhopPacketTracer.test_cung_bgp_va_tuyen_tinh)
+FRR và IOS phải cùng láng giềng, cùng mạng quảng bá, cùng tuyến tĩnh (kể cả khoảng cách quản trị). ... ok
+test_cung_danh_sach_thiet_bi (tests.test_generate_configs.TestLabKhopPacketTracer.test_cung_danh_sach_thiet_bi) ... ok
+test_cung_dia_chi_ip_va_cost (tests.test_generate_configs.TestLabKhopPacketTracer.test_cung_dia_chi_ip_va_cost) ... ok
+test_cung_vlan_tren_tung_cong_switch (tests.test_generate_configs.TestLabKhopPacketTracer.test_cung_vlan_tren_tung_cong_switch) ... ok
+test_cung_vung_ospf (tests.test_generate_configs.TestLabKhopPacketTracer.test_cung_vung_ospf) ... ok
+test_khong_nen_tang_nao_dung_chinh_sach_rieng (tests.test_generate_configs.TestLabKhopPacketTracer.test_khong_nen_tang_nao_dung_chinh_sach_rieng) ... ok
+test_mo_ta_cong_ghi_dung_ten_cong_cua_nen_tang (tests.test_generate_configs.TestLabKhopPacketTracer.test_mo_ta_cong_ghi_dung_ten_cong_cua_nen_tang) ... ok
+test_moi_dau_day_cua_lab_co_cong_cisco_rieng (tests.test_generate_configs.TestLabKhopPacketTracer.test_moi_dau_day_cua_lab_co_cong_cisco_rieng) ... ok
+test_phat_hien_thieu_anh_xa_cong_cisco (tests.test_generate_configs.TestLabKhopPacketTracer.test_phat_hien_thieu_anh_xa_cong_cisco) ... ok
+test_phat_hien_trunk_hai_dau_lech_vlan (tests.test_generate_configs.TestLabKhopPacketTracer.test_phat_hien_trunk_hai_dau_lech_vlan) ... ok
+test_access_vlan_khop_vlan_cua_may (tests.test_generate_configs.TestMoHinhPacketTracer.test_access_vlan_khop_vlan_cua_may) ... ok
+test_chuan_bao_mat_co_ban (tests.test_generate_configs.TestMoHinhPacketTracer.test_chuan_bao_mat_co_ban) ... ok
+test_cong_quang_sfp_cho_chi_nhanh_2_va_nha_mang_2 (tests.test_generate_configs.TestMoHinhPacketTracer.test_cong_quang_sfp_cho_chi_nhanh_2_va_nha_mang_2) ... ok
+test_khong_dung_cong_khong_ton_tai_tren_2911 (tests.test_generate_configs.TestMoHinhPacketTracer.test_khong_dung_cong_khong_ton_tai_tren_2911) ... ok
+test_switch_may_chu_co_cau_hinh (tests.test_generate_configs.TestMoHinhPacketTracer.test_switch_may_chu_co_cau_hinh) ... ok
+test_switch_tru_so_trunk_mang_ca_vlan_may_chu (tests.test_generate_configs.TestMoHinhPacketTracer.test_switch_tru_so_trunk_mang_ca_vlan_may_chu) ... ok
+test_vlan_may_chu_tren_router_tru_so (tests.test_generate_configs.TestMoHinhPacketTracer.test_vlan_may_chu_tren_router_tru_so) ... ok
+test_du_lieu_that_khong_co_loi (tests.test_generate_configs.TestModelHopLe.test_du_lieu_that_khong_co_loi) ... ok
+test_moi_lien_ket_hai_dau_cung_mot_mang (tests.test_generate_configs.TestModelHopLe.test_moi_lien_ket_hai_dau_cung_mot_mang) ... ok
+test_router_id_va_loopback_khong_trung (tests.test_generate_configs.TestModelHopLe.test_router_id_va_loopback_khong_trung) ... ok
+test_ten_thiet_bi_dung_dau_gach_duoi (tests.test_generate_configs.TestModelHopLe.test_ten_thiet_bi_dung_dau_gach_duoi) ... ok
+test_vlan_tru_so_du_phong_ban_va_may_chu (tests.test_generate_configs.TestModelHopLe.test_vlan_tru_so_du_phong_ban_va_may_chu) ... ok
+test_co_du_cac_tep (tests.test_generate_configs.TestNoiDungSinhRa.test_co_du_cac_tep) ... ok
+test_nha_mang_du_phong_bang_floating_static (tests.test_generate_configs.TestNoiDungSinhRa.test_nha_mang_du_phong_bang_floating_static) ... ok
+test_ospf_area2_la_stub_o_ca_hai_dau (tests.test_generate_configs.TestNoiDungSinhRa.test_ospf_area2_la_stub_o_ca_hai_dau) ... ok
+test_packet_tracer_dung_cu_phap_cisco (tests.test_generate_configs.TestNoiDungSinhRa.test_packet_tracer_dung_cu_phap_cisco) ... ok
+test_subinterface_vlan_tren_router_tru_so (tests.test_generate_configs.TestNoiDungSinhRa.test_subinterface_vlan_tren_router_tru_so) ... ok
+test_zone_dns_co_ten_moi_thiet_bi (tests.test_generate_configs.TestNoiDungSinhRa.test_zone_dns_co_ten_moi_thiet_bi) ... ok
+test_hai_dau_khac_mang (tests.test_generate_configs.TestPhatHienLoi.test_hai_dau_khac_mang) ... ok
+test_lien_ket_toi_thiet_bi_khong_ton_tai (tests.test_generate_configs.TestPhatHienLoi.test_lien_ket_toi_thiet_bi_khong_ton_tai) ... ok
+test_mot_cong_noi_hai_day (tests.test_generate_configs.TestPhatHienLoi.test_mot_cong_noi_hai_day) ... ok
+test_trung_dia_chi_ip (tests.test_generate_configs.TestPhatHienLoi.test_trung_dia_chi_ip) ... ok
+
+----------------------------------------------------------------------
+Ran 33 tests in 0.687s
+
+OK
+
+$ python3 scripts/generate_configs.py --check
+KHOP: 17 file dung bang du lieu network/viqora.yml
+=> TC28: PASS – unittest bo sinh cau hinh + --check khong lech

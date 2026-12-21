@@ -1,0 +1,9 @@
+# W6 tổng kết (2026-12-21T18:02:34+00:00)
+PASS  TC10  validate viqora.clab.yml không lỗi
+PASS  TC11  bản có extras bị báo lỗi (exit=1)
+PASS  TC12  16 container, switch_may_chu 3 cổng
+PASS  TC13  3 router x 2 neighbor Full; router_chi_nhanh thấy 192.168.10/20.0 dạng IA
+PASS  TC18  ssh port, ssh router_tru_so, exec, graph đều phản hồi
+PASS  TC19  mô tả TEST-TC19 sửa trong dữ liệu xuất hiện trên router sau khi triển khai lại; đã hoàn nguyên
+----
+TAT CA PASS

@@ -1,0 +1,48 @@
+# TC23 – Bat goi tin OSPF, BGP, DNS, HTTP tren cac day cua lab
+# thoi diem: 2026-12-21T18:09:17+00:00 | commit: acedc4a | containerlab: 0.82.0
+
+== TC23_ospf.pcap (router_tru_so eth2, loc: proto 89)
+18:09:21.536743 IP 10.0.0.6 > 224.0.0.5: OSPFv2, LS-Update, length 152
+18:09:21.537078 IP 10.0.0.5 > 224.0.0.5: OSPFv2, LS-Update, length 140
+18:09:21.537107 IP 10.0.0.5 > 224.0.0.5: OSPFv2, LS-Update, length 76
+18:09:21.537557 IP 10.0.0.6 > 224.0.0.5: OSPFv2, LS-Update, length 56
+18:09:22.539307 IP 10.0.0.5 > 224.0.0.5: OSPFv2, LS-Ack, length 64
+18:09:22.539345 IP 10.0.0.6 > 224.0.0.5: OSPFv2, LS-Ack, length 124
+18:09:26.532127 IP 10.0.0.5 > 224.0.0.5: OSPFv2, LS-Update, length 140
+18:09:26.532622 IP 10.0.0.6 > 224.0.0.5: OSPFv2, LS-Ack, length 104
+18:09:26.534852 IP 10.0.0.6 > 224.0.0.5: OSPFv2, Hello, length 48
+18:09:26.534911 IP 10.0.0.5 > 224.0.0.5: OSPFv2, Hello, length 48
+18:09:26.538779 IP 10.0.0.6 > 224.0.0.5: OSPFv2, LS-Update, length 56
+18:09:26.583754 IP 10.0.0.5 > 224.0.0.5: OSPFv2, LS-Update, length 140
+so goi: 16
+
+== TC23_bgp.pcap (router_bien eth3, loc: tcp port 179)
+18:09:44.871336 IP 203.0.113.2.179 > 203.0.113.1.53516: Flags [P.], seq 3765624491:3765624514, ack 1513376027, win 441, options [nop,nop,TS val 2943304448 ecr 2174234525], length 23: BGP
+18:09:44.871665 IP 203.0.113.1.53516 > 203.0.113.2.179: Flags [F.], seq 1, ack 23, win 443, options [nop,nop,TS val 2174267685 ecr 2943304448], length 0
+18:09:44.872720 IP 203.0.113.2.179 > 203.0.113.1.53516: Flags [F.], seq 23, ack 2, win 441, options [nop,nop,TS val 2943304450 ecr 2174267685], length 0
+18:09:44.872735 IP 203.0.113.1.53516 > 203.0.113.2.179: Flags [.], ack 24, win 443, options [nop,nop,TS val 2174267686 ecr 2943304450], length 0
+18:09:46.883016 IP 203.0.113.1.52862 > 203.0.113.2.179: Flags [S], seq 1892438600, win 56760, options [mss 9460,sackOK,TS val 2174269696 ecr 0,nop,wscale 7], length 0
+18:09:46.883052 IP 203.0.113.2.179 > 203.0.113.1.52862: Flags [S.], seq 2708130560, ack 1892438601, win 56688, options [mss 9460,sackOK,TS val 2943306460 ecr 2174269696,nop,wscale 7], length 0
+18:09:46.883063 IP 203.0.113.1.52862 > 203.0.113.2.179: Flags [.], ack 1, win 444, options [nop,nop,TS val 2174269696 ecr 2943306460], length 0
+18:09:46.883248 IP 203.0.113.1.52862 > 203.0.113.2.179: Flags [P.], seq 1:113, ack 1, win 444, options [nop,nop,TS val 2174269696 ecr 2943306460], length 112: BGP
+18:09:46.883252 IP 203.0.113.2.179 > 203.0.113.1.52862: Flags [.], ack 113, win 442, options [nop,nop,TS val 2943306460 ecr 2174269696], length 0
+18:09:46.883990 IP 203.0.113.2.179 > 203.0.113.1.52862: Flags [P.], seq 1:109, ack 113, win 442, options [nop,nop,TS val 2943306461 ecr 2174269696], length 108: BGP
+18:09:46.884040 IP 203.0.113.1.52862 > 203.0.113.2.179: Flags [.], ack 109, win 444, options [nop,nop,TS val 2174269697 ecr 2943306461], length 0
+18:09:46.884230 IP 203.0.113.2.179 > 203.0.113.1.52862: Flags [P.], seq 109:128, ack 113, win 442, options [nop,nop,TS val 2943306461 ecr 2174269697], length 19: BGP
+so goi: 22
+
+== TC23_dns_http.pcap (router_tru_so eth3.20, loc: port 53 or port 80)
+18:10:04.951978 IP 192.168.30.100.53612 > 192.168.20.53.53: 48814+ [1au] A? web.viqora.lab. (55)
+18:10:04.952281 IP 192.168.20.53.53 > 192.168.30.100.53612: 48814*- 1/0/1 A 192.168.20.10 (87)
+18:10:05.032287 IP 192.168.30.100.36391 > 192.168.20.53.53: 48783+ [1au] AAAA? web.viqora.lab. (55)
+18:10:05.032408 IP 192.168.30.100.36391 > 192.168.20.53.53: 60987+ [1au] A? web.viqora.lab. (55)
+18:10:05.032532 IP 192.168.20.53.53 > 192.168.30.100.36391: 48783*- 0/1/1 (117)
+18:10:05.032645 IP 192.168.20.53.53 > 192.168.30.100.36391: 60987*- 1/0/1 A 192.168.20.10 (87)
+18:10:05.032794 IP 192.168.30.100.38122 > 192.168.20.10.80: Flags [S], seq 2163309890, win 56760, options [mss 9460,sackOK,TS val 344564458 ecr 0,nop,wscale 7], length 0
+18:10:05.032839 IP 192.168.20.10.80 > 192.168.30.100.38122: Flags [S.], seq 3894429946, ack 2163309891, win 56688, options [mss 9460,sackOK,TS val 566451531 ecr 344564458,nop,wscale 7], length 0
+18:10:05.032853 IP 192.168.30.100.38122 > 192.168.20.10.80: Flags [.], ack 1, win 444, options [nop,nop,TS val 344564458 ecr 566451531], length 0
+18:10:05.033072 IP 192.168.30.100.38122 > 192.168.20.10.80: Flags [P.], seq 1:79, ack 1, win 444, options [nop,nop,TS val 344564458 ecr 566451531], length 78: HTTP: GET / HTTP/1.1
+18:10:05.033087 IP 192.168.20.10.80 > 192.168.30.100.38122: Flags [.], ack 79, win 443, options [nop,nop,TS val 566451531 ecr 344564458], length 0
+18:10:05.033283 IP 192.168.20.10.80 > 192.168.30.100.38122: Flags [P.], seq 1:177, ack 79, win 443, options [nop,nop,TS val 566451531 ecr 344564458], length 176: HTTP: HTTP/1.1 200 OK
+so goi: 24
+=> TC23: PASS – pcap co OSPF Hello, phien BGP (TCP 179), truy van DNS web.viqora.lab va HTTP GET

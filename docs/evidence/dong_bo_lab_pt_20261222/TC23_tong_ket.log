@@ -1,0 +1,4 @@
+# Tong ket bat goi tin (2026-12-21T18:10:15+00:00, commit acedc4a)
+PASS  TC23  pcap co OSPF Hello, phien BGP (TCP 179), truy van DNS web.viqora.lab va HTTP GET
+----
+TAT CA PASS

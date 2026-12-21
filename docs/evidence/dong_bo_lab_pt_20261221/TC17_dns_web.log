@@ -1,0 +1,34 @@
+# TC17 – DNS va HTTP: phan giai web.viqora.lab, tai trang, ten khong ton tai tra NXDOMAIN
+# thoi diem: 2026-12-21T13:03:17+00:00 | commit: 0931c7f | containerlab: 0.82.0
+
+$ docker exec may_tinh_chi_nhanh dig @192.168.20.53 web.viqora.lab +short
+192.168.20.10
+
+$ docker exec may_tinh_chi_nhanh dig @192.168.20.53 www.viqora.lab +short
+web.viqora.lab.
+192.168.20.10
+
+; <<>> DiG 9.20.23 <<>> @192.168.20.53 khongco.viqora.lab
+; (1 server found)
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 38611
+;; flags: qr aa rd; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1
+;; WARNING: recursion requested but not available
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 1232
+; COOKIE: f452c6d0c123ebcc010000006b292396e7eea91f0be26122 (good)
+;; QUESTION SECTION:
+;khongco.viqora.lab.		IN	A
+
+;; AUTHORITY SECTION:
+viqora.lab.		300	IN	SOA	ns1.viqora.lab. admin.viqora.lab. 2026122001 3600 600 86400 300
+
+;; Query time: 1 msec
+;; SERVER: 192.168.20.53#53(192.168.20.53) (UDP)
+;; WHEN: Mon Dec 21 13:03:18 UTC 2026
+;; MSG SIZE  rcvd: 121
+
+curl http://web.viqora.lab tu may_tinh_chi_nhanh -> HTTP 200
+=> TC17: PASS – web.viqora.lab = 192.168.20.10; HTTP 200; ten la -> NXDOMAIN

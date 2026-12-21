@@ -1,0 +1,5 @@
+# Tong ket cau hinh duoi dang ma (2026-12-21T18:10:20+00:00, commit acedc4a)
+PASS  TC28  unittest bo sinh cau hinh + --check khong lech
+PASS  TC33  moi router khop cau hinh sinh ra; sua tay cost 50 tren router_chi_nhanh bi phat hien; tra lai thi khop
+----
+TAT CA PASS

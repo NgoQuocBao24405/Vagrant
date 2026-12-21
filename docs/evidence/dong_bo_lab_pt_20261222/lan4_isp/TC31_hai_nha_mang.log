@@ -1,0 +1,63 @@
+# TC31 – Hai nha mang: 2 phien eBGP Established, nha mang 1 la duong chinh (static AD 1), nha mang 2 du phong (floating static AD 250)
+# thoi diem: 2026-12-21T18:22:14+00:00 | commit: acedc4a | containerlab: 0.82.0
+
+$ docker exec router_bien vtysh -c show bgp summary
+
+IPv4 Unicast Summary:
+BGP router identifier 10.255.0.3, local AS number 65001 VRF default vrf-id 0
+BGP table version 59
+RIB entries 7, using 1120 bytes of memory
+Peers 2, using 46 KiB of memory
+
+Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
+203.0.113.1     4      65000        63        62       59    0    0 00:00:36            1        7 router_nha_mang
+203.0.113.5     4      65002        36        49       59    0    0 00:01:05            1        7 router_nha_mang_2
+
+Total number of neighbors 2
+router_bien: 2 phien Established (ky vong 2)
+
+$ docker exec router_bien vtysh -c show bgp ipv4 unicast 198.51.100.0/24
+BGP routing table entry for 198.51.100.0/24, version 59
+Paths: (2 available, best #1, table default)
+  Advertised to peers:
+  203.0.113.1 203.0.113.5
+  65000
+    203.0.113.1 from 203.0.113.1 (10.255.0.4)
+      Origin IGP, metric 0, valid, external, best (AS Path)
+      Last update: Mon Dec 21 18:21:41 2026
+  65002 65000
+    203.0.113.5 from 203.0.113.5 (10.255.0.6)
+      Origin IGP, valid, external
+      Last update: Mon Dec 21 18:21:12 2026
+198.51.100.0/24 di qua: 203.0.113.1 (ky vong 203.0.113.1)
+
+$ docker exec router_bien vtysh -c show ip route 0.0.0.0/0
+Routing entry for 0.0.0.0/0
+  Known via "static", distance 1, metric 0, best
+  Last update 00:00:37 ago
+  Flags: Recursion Selected RR Distance 
+  Status: Installed 
+  * 203.0.113.1, via eth3, weight 1
+
+Routing entry for 0.0.0.0/0
+  Known via "static", distance 250, metric 0
+  Last update 00:19:56 ago
+  Flags: Recursion RR Distance 
+  Status: None 
+    203.0.113.5, via eth4, weight 1
+
+tuyen mac dinh dang dung: static 1 203.0.113.1 (ky vong static 1 203.0.113.1)
+
+$ docker exec router_bien vtysh -c show running-config staticd
+Building configuration...
+
+Current configuration:
+!
+frr version 10.7.1_git
+frr defaults traditional
+hostname router_bien
+service integrated-vtysh-config
+!
+end
+traceroute chi nhanh -> Internet: 192.168.30.1 10.0.0.10 203.0.113.1 198.51.100.10 
+=> TC31: PASS – 2 phien Established; ra Internet qua nha mang 1 (static AD 1); floating static AD 250 qua nha mang 2 san sang

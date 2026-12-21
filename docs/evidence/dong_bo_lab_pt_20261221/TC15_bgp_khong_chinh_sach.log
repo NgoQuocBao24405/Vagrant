@@ -1,0 +1,36 @@
+# TC15 – Bat lai ebgp-requires-policy (RFC 8212) tren router_nha_mang: FRR khong nhan, khong gui tuyen eBGP (Policy)
+# thoi diem: 2026-12-21T12:59:16+00:00 | commit: 0931c7f | containerlab: 0.82.0
+
+$ docker exec router_nha_mang vtysh -c conf t -c router bgp 65000 -c bgp ebgp-requires-policy -c end -c clear bgp *
+
+$ docker exec router_nha_mang vtysh -c show bgp summary
+
+IPv4 Unicast Summary:
+BGP router identifier 10.255.0.4, local AS number 65000 VRF default vrf-id 0
+BGP table version 13
+RIB entries 1, using 160 bytes of memory
+Peers 2, using 46 KiB of memory
+
+Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
+203.0.113.2     4      65001        13        12       13    0    0 00:00:05     (Policy) (Policy) router_bien AS65001
+203.0.113.10    4      65002        12        12       13    0    0 00:00:05     (Policy) (Policy) router_nha_mang_2
+
+Total number of neighbors 2
+router_bien: so duong toi 198.51.100.0/24 hoc tu nha mang 1 = 0 (ky vong 0)
+
+$ docker exec router_nha_mang vtysh -c conf t -c router bgp 65000 -c no bgp ebgp-requires-policy -c end -c clear bgp *
+
+$ docker exec router_nha_mang vtysh -c show bgp summary
+
+IPv4 Unicast Summary:
+BGP router identifier 10.255.0.4, local AS number 65000 VRF default vrf-id 0
+BGP table version 19
+RIB entries 7, using 1120 bytes of memory
+Peers 2, using 46 KiB of memory
+
+Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
+203.0.113.2     4      65001        18        18       19    0    0 00:00:02            6        7 router_bien AS65001
+203.0.113.10    4      65002        17        18       19    0    0 00:00:02            6        7 router_nha_mang_2
+
+Total number of neighbors 2
+=> TC15: PASS – bat ebgp-requires-policy -> (Policy), khong trao doi tuyen; tat -> trao doi lai binh thuong

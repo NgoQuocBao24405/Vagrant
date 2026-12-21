@@ -1,0 +1,6 @@
+# TC10 – containerlab validate topology viqora (2026-12-21T18:01:06+00:00)
+
+$ containerlab validate -t topology/viqora.clab.yml
+18:01:06 INFO Parsing & checking topology file=viqora.clab.yml
+18:01:06 INFO Topology is valid name=viqora nodes=16 links=17
+=> TC10: PASS

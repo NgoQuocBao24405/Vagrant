@@ -64,3 +64,9 @@ Mỗi tuần ghi: đã làm gì, lệnh/kết quả quan trọng (dán output), 
 - Cấu hình được sinh từ một file dữ liệu `network/viqora.yml` (Jinja2): FRR, zone DNS, topology, cấu hình Cisco IOS cho Packet Tracer, bảng IP.
 - Mở rộng lên 15 thiết bị: VLAN 10/11/12 ở trụ sở (switch_tru_so, định tuyến liên VLAN trên router_tru_so), chi nhánh 2 ở OSPF area 2 stub, nhà mạng 2 (AS65002) với chính sách chính/dự phòng (local-preference 200, AS-path prepend).
 - Kiểm thử viết trước (TC28–TC33), chạy thử trên máy Shiro: TC13–TC17, TC28–TC33 PASS; kiểm tra nhanh 15/15.
+
+## 22/12/2026 – Đồng bộ lab với mô hình Packet Tracer
+
+- Lab và Packet Tracer dùng chung một thiết kế sinh từ `network/viqora.yml`: LAN máy chủ là VLAN 20 qua trunk, 16 thiết bị, hai nhà mạng dùng tuyến tĩnh AD 1 và floating static AD 250 (thay local-preference/prepend).
+- Thêm 10 unittest chống lệch FRR ↔ IOS (tổng 33).
+- Đo lại: TC10–TC19, TC23, TC28–TC31, TC33 PASS; TC32 FAIL 3 lần khi máy ảo bị đứng hình, PASS ở lần không bị. Chi tiết: `docs/evidence/dong_bo_lab_pt_20261222/GHI_CHU.md`.

@@ -1,0 +1,44 @@
+# TC29 – VLAN 802.1Q o tru so: trunk, access, cach ly lop 2, dinh tuyen lien VLAN
+# thoi diem: 2026-12-21T18:05:15+00:00 | commit: acedc4a | containerlab: 0.82.0
+
+$ docker exec switch_tru_so bridge vlan show
+port              vlan-id  
+eth1              10
+                  11
+                  12
+                  20
+eth2              10 PVID Egress Untagged
+eth3              11 PVID Egress Untagged
+eth4              12 PVID Egress Untagged
+eth5              20
+
+$ docker exec switch_may_chu bridge vlan show
+port              vlan-id  
+eth1              20
+eth2              20 PVID Egress Untagged
+eth3              20 PVID Egress Untagged
+switch_tru_so eth1: VLAN [10 11 12 20 ] (ky vong [10 11 12 20 ])
+switch_tru_so eth2: VLAN [10P ] (ky vong [10P ])
+switch_tru_so eth3: VLAN [11P ] (ky vong [11P ])
+switch_tru_so eth4: VLAN [12P ] (ky vong [12P ])
+switch_tru_so eth5: VLAN [20 ] (ky vong [20 ])
+switch_may_chu eth1: VLAN [20 ] (ky vong [20 ])
+switch_may_chu eth2: VLAN [20P ] (ky vong [20P ])
+switch_may_chu eth3: VLAN [20P ] (ky vong [20P ])
+OK    may_ke_toan -> gateway 192.168.10.1
+OK    may_kinh_doanh -> gateway 192.168.11.1
+OK    may_ky_thuat -> gateway 192.168.12.1
+OK    may_chu_web -> gateway 192.168.20.1
+arping may_ke_toan -> may_kinh_doanh (192.168.11.100): 0 tra loi (ky vong 0)
+arping may_ke_toan -> may_ky_thuat (192.168.12.100): 0 tra loi (ky vong 0)
+arping may_kinh_doanh -> may_ky_thuat (192.168.12.100): 0 tra loi (ky vong 0)
+arping may_ke_toan -> may_chu_web (192.168.20.10): 0 tra loi (ky vong 0)
+OK    ping may_ke_toan -> may_kinh_doanh
+traceroute may_ke_toan -> may_kinh_doanh: 192.168.10.1 192.168.11.100 
+OK    ping may_kinh_doanh -> may_ky_thuat
+traceroute may_kinh_doanh -> may_ky_thuat: 192.168.11.1 192.168.12.100 
+OK    ping may_ky_thuat -> may_ke_toan
+traceroute may_ky_thuat -> may_ke_toan: 192.168.12.1 192.168.10.100 
+OK    ping may_ke_toan -> may_chu_web
+traceroute may_ke_toan -> may_chu_web: 192.168.10.1 192.168.20.10 
+=> TC29: PASS – trunk 10/11/12/20, may chu VLAN 20, access dung VLAN; khac VLAN khong ARP duoc nhau; lien VLAN qua router_tru_so

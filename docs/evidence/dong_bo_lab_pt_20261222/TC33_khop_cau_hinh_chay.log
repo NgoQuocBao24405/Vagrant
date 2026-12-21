@@ -1,0 +1,33 @@
+# TC33 – Cau hinh dang chay tren router khop cau hinh sinh ra; sua tay bi phat hien
+# thoi diem: 2026-12-21T18:10:16+00:00 | commit: acedc4a | containerlab: 0.82.0
+
+$ ./scripts/backup_router_configs.sh
+KHOP  router_bien: cau hinh dang chay = cau hinh chuan
+KHOP  router_chi_nhanh: cau hinh dang chay = cau hinh chuan
+KHOP  router_chi_nhanh_2: cau hinh dang chay = cau hinh chuan
+KHOP  router_nha_mang: cau hinh dang chay = cau hinh chuan
+KHOP  router_nha_mang_2: cau hinh dang chay = cau hinh chuan
+KHOP  router_tru_so: cau hinh dang chay = cau hinh chuan
+Da sao luu vao backups/ (0 router lech).
+
+Gia lap quan tri vien sua tay: doi ip ospf cost eth1 cua router_chi_nhanh 10 -> 50
+
+$ ./scripts/backup_router_configs.sh
+KHOP  router_bien: cau hinh dang chay = cau hinh chuan
+LECH  router_chi_nhanh: cau hinh dang chay khac cau hinh chuan:
+        @@ -8,7 +8,7 @@
+         interface eth1
+          description day_tru_so_chi_nhanh toi router_tru_so eth2
+          ip address 10.0.0.6/30
+        - ip ospf cost 10
+        + ip ospf cost 50
+          ip ospf network point-to-point
+         exit
+         !
+KHOP  router_chi_nhanh_2: cau hinh dang chay = cau hinh chuan
+KHOP  router_nha_mang: cau hinh dang chay = cau hinh chuan
+KHOP  router_nha_mang_2: cau hinh dang chay = cau hinh chuan
+KHOP  router_tru_so: cau hinh dang chay = cau hinh chuan
+Da sao luu vao backups/ (1 router lech).
+Tra lai cost 10
+=> TC33: PASS – moi router khop cau hinh sinh ra; sua tay cost 50 tren router_chi_nhanh bi phat hien; tra lai thi khop

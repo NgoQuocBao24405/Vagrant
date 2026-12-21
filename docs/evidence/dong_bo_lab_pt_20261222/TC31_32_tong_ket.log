@@ -1,0 +1,5 @@
+# Tong ket hai nha mang (2026-12-21T18:09:01+00:00, commit acedc4a)
+PASS  TC31  2 phien Established; ra Internet qua nha mang 1 (static AD 1); floating static AD 250 qua nha mang 2 san sang
+FAIL  TC32  rut day nha mang 1 -> tu chuyen nha mang 2 (gian doan 0.8 s); cam lai -> quay ve nha mang 1
+----
+1 muc FAIL
