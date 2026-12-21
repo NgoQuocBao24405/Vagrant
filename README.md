@@ -74,10 +74,11 @@ templates/*.j2              mẫu Jinja2 để sinh cấu hình
 scripts/generate_configs.py bộ sinh cấu hình (kiểm tra dữ liệu, sinh file, --check phát hiện lệch)
 configs/                    cấu hình router FRR + DNS (SINH RA, không sửa tay) và named.conf
 topology/viqora.clab.yml    sơ đồ lab cho containerlab (SINH RA)
+packet_tracer/viqora.pkt    mô hình Packet Tracer cấu hình thật (xem packet_tracer/README.md)
 packet_tracer/configs/      cấu hình Cisco IOS để dán vào Packet Tracer (SINH RA)
 docker/                     Dockerfile web/dns, compose chạy thử, Edgeshark
 scripts/                    vận hành: deploy_network, destroy_network, provision_lab_host, backup_router_configs, ...
-tests/                      kiểm thử TC05–TC33 (bảng dưới); tests/lib/test_helpers.sh là hàm dùng chung
+tests/                      kiểm thử TC05–TC34 (bảng dưới); tests/lib/test_helpers.sh là hàm dùng chung
 .github/workflows/lab_ci.yml CI: sinh cấu hình, dựng lab, chạy kiểm thử trên GitHub
 docs/                       bảng IP, nhật ký tuần, bằng chứng kiểm thử (docs/evidence/)
 Vagrantfile                 máy ảo may-ao-lab
@@ -99,7 +100,7 @@ Bằng chứng ghi vào `docs/evidence/TCxx_*.log`, số đo gom vào `docs/evid
 | `tests/test_reproducibility.sh` | TC25, TC26 | 3 chu kỳ gỡ → dựng → kiểm thử; RAM/CPU | ~6 phút |
 | `scripts/export_offline_images.sh` + `tests/test_offline_deploy.sh` | TC26 | dựng lab khi không có Internet | ~3 phút |
 | `tests/test_evidence_coverage.sh` | TC27 | mỗi test case có tệp bằng chứng | vài giây |
-| `tests/test_config_generation.sh` | TC28, TC33 | bộ sinh cấu hình (16 unittest); cấu hình đang chạy khớp mã, sửa tay bị phát hiện | ~1 phút |
+| `tests/test_config_generation.sh` | TC28, TC33, TC34 | bộ sinh cấu hình (23 unittest, gồm 7 kiểm tra mô hình Packet Tracer); cấu hình đang chạy khớp mã, sửa tay bị phát hiện | ~1 phút |
 | `tests/test_vlan_segmentation.sh` | TC29 | trunk/access, cách ly lớp 2 giữa VLAN, định tuyến liên VLAN | ~30 s |
 | `tests/test_ospf_multi_area.sh` | TC30 | ABR 3 vùng, area 2 stub chỉ nhận default O IA | ~20 s |
 | `tests/test_isp_redundancy.sh` | TC31, TC32 | chính sách 2 nhà mạng; rút dây nhà mạng 1 tự chuyển nhà mạng 2 và quay về | ~2 phút |

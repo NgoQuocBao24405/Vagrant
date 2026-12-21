@@ -4,7 +4,22 @@
 enable
 configure terminal
 hostname router_tru_so
+service password-encryption
 no ip domain-lookup
+ip domain-name viqora.lab
+enable secret Viqora@2026
+username quan_tri privilege 15 secret Viqora@2026
+banner motd #Thiet bi mang Cong ty CP Viqora - chi nguoi duoc phep moi duoc truy cap#
+crypto key generate rsa general-keys modulus 1024
+ip ssh version 2
+line console 0
+ login local
+ logging synchronous
+ exit
+line vty 0 4
+ login local
+ transport input ssh
+ exit
 interface Loopback0
  ip address 10.255.0.1 255.255.255.255
 interface GigabitEthernet0/0
@@ -32,11 +47,11 @@ interface GigabitEthernet0/2.12
  description gateway VLAN 12 Ky thuat
  encapsulation dot1Q 12
  ip address 192.168.12.1 255.255.255.0
-interface GigabitEthernet1/0
+interface GigabitEthernet0/2.20
  description day_tru_so_switch LAN may chu (switch_may_chu)
+ encapsulation dot1Q 20
  ip address 192.168.20.1 255.255.255.0
- no shutdown
-interface GigabitEthernet2/0
+interface GigabitEthernet0/0/0
  description day_tru_so_chi_nhanh_2 toi router_chi_nhanh_2 eth1
  ip address 10.0.0.13 255.255.255.252
  ip ospf cost 10
@@ -54,7 +69,7 @@ router ospf 1
  passive-interface GigabitEthernet0/2.10
  passive-interface GigabitEthernet0/2.11
  passive-interface GigabitEthernet0/2.12
- passive-interface GigabitEthernet1/0
+ passive-interface GigabitEthernet0/2.20
  area 2 stub
  exit
 end

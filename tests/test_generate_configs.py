@@ -124,6 +124,66 @@ class TestNoiDungSinhRa(unittest.TestCase):
         self.assertIn("switchport access vlan 11", sw)
 
 
+class TestMoHinhPacketTracer(unittest.TestCase):
+    """TC34: cấu hình Packet Tracer khớp thiết kế vật lý (cổng có thật trên 2911/2960) và chuẩn vận hành."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.model = gen.load(DATA)
+        cls.out = gen.render_all(cls.model)
+
+    def test_khong_dung_cong_khong_ton_tai_tren_2911(self):
+        # 2911 chỉ có Gi0/0–0/2 trên bo mạch; cổng thêm phải qua HWIC-1GE-SFP (Gi0/x/0)
+        for r in self.model["routers"]:
+            ios = self.out[f"packet_tracer/configs/{r}.txt"]
+            self.assertNotRegex(ios, r"(?m)^interface GigabitEthernet[12]/0$", r)
+
+    def test_vlan_may_chu_tren_router_tru_so(self):
+        ios = self.out["packet_tracer/configs/router_tru_so.txt"]
+        self.assertIn("interface GigabitEthernet0/2.20\n", ios)
+        self.assertIn(" encapsulation dot1Q 20\n ip address 192.168.20.1 255.255.255.0", ios)
+        self.assertIn("passive-interface GigabitEthernet0/2.20", ios)
+
+    def test_cong_quang_sfp_cho_chi_nhanh_2_va_nha_mang_2(self):
+        tru_so = self.out["packet_tracer/configs/router_tru_so.txt"]
+        self.assertIn("interface GigabitEthernet0/0/0\n description day_tru_so_chi_nhanh_2", tru_so)
+        cn2 = self.out["packet_tracer/configs/router_chi_nhanh_2.txt"]
+        self.assertIn("interface GigabitEthernet0/0/0\n description day_tru_so_chi_nhanh_2", cn2)
+        bien = self.out["packet_tracer/configs/router_bien.txt"]
+        self.assertIn("interface GigabitEthernet0/0/0\n description day_bien_nha_mang_2", bien)
+        nm2 = self.out["packet_tracer/configs/router_nha_mang_2.txt"]
+        self.assertIn("interface GigabitEthernet0/0/0\n description day_bien_nha_mang_2", nm2)
+
+    def test_switch_tru_so_trunk_mang_ca_vlan_may_chu(self):
+        sw = self.out["packet_tracer/configs/switch_tru_so.txt"]
+        self.assertIn("switchport trunk allowed vlan 10,11,12,20", sw)
+        self.assertIn("switchport trunk native vlan 999", sw)
+        self.assertIn("spanning-tree portfast", sw)
+
+    def test_switch_may_chu_co_cau_hinh(self):
+        sw = self.out["packet_tracer/configs/switch_may_chu.txt"]
+        self.assertIn("hostname switch_may_chu", sw)
+        self.assertEqual(sw.count("switchport access vlan 20"), 2)
+
+    def test_access_vlan_khop_vlan_cua_may(self):
+        # VLAN của cổng access phải đúng mạng của máy cắm vào cổng đó
+        pt = self.model["packet_tracer"]
+        nets = {vid: ipaddress.ip_network(v["subnet"]) for vid, v in self.model["vlans"].items()}
+        nets[pt["server_vlan"]["id"]] = ipaddress.ip_network(pt["server_vlan"]["subnet"])
+        for s, d in pt["switches"].items():
+            for port, p in d["ports"].items():
+                if "access" in p and p.get("host"):
+                    ip = ipaddress.ip_interface(self.model["hosts"][p["host"]]["ip"]).ip
+                    self.assertIn(ip, nets[p["access"]], f"{s} {port}")
+
+    def test_chuan_bao_mat_co_ban(self):
+        for name in list(self.model["routers"]) + list(self.model["packet_tracer"]["switches"]):
+            ios = self.out[f"packet_tracer/configs/{name}.txt"]
+            for cmd in ("service password-encryption", "ip domain-name viqora.lab", "ip ssh version 2",
+                        " transport input ssh", "banner motd"):
+                self.assertIn(cmd, ios, f"{name}: thiếu {cmd!r}")
+
+
 class TestKhongLechVoiRepo(unittest.TestCase):
     """Tệp trong repo phải đúng bằng tệp sinh ra (ai sửa tay sẽ bị phát hiện)."""
 

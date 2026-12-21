@@ -190,10 +190,9 @@ def render_all(m):
         out[f"configs/{r}/frr.conf"] = env.get_template("frr.conf.j2").render(r=v, m=m)
         out[f"packet_tracer/configs/{r}.txt"] = env.get_template("ios_router.j2").render(
             r=v, m=m, pif=pt_if.get(r, {}))
-    for s, d in m["switches"].items():
-        if d.get("kind") == "vlan":
-            out[f"packet_tracer/configs/{s}.txt"] = env.get_template("ios_switch.j2").render(
-                s={"name": s, **d}, m=m, pif=pt_if.get(s, {}))
+    for s, d in m.get("packet_tracer", {}).get("switches", {}).items():
+        out[f"packet_tracer/configs/{s}.txt"] = env.get_template("ios_switch.j2").render(
+            s={"name": s, **d}, m=m)
     records = []
     for h, d in m["hosts"].items():
         records.append((h, "A", str(ipaddress.ip_interface(d["ip"]).ip)))

@@ -1,0 +1,17 @@
+{% set b = m.packet_tracer.baseline %}
+service password-encryption
+no ip domain-lookup
+ip domain-name {{ b.domain }}
+enable secret {{ b.secret }}
+username {{ b.user }} privilege 15 secret {{ b.secret }}
+banner motd #{{ b.banner }}#
+crypto key generate rsa general-keys modulus 1024
+ip ssh version 2
+line console 0
+ login local
+ logging synchronous
+ exit
+line vty 0 4
+ login local
+ transport input ssh
+ exit

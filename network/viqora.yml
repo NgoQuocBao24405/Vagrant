@@ -232,17 +232,48 @@ dns:
     - {name: www, type: CNAME, value: web}
     - {name: inet, type: A, value: 198.51.100.10}
 
-# Mô hình Packet Tracer (packet_tracer/viqora.pkt) dựng cùng sơ đồ; bảng dưới ánh xạ cổng Linux -> cổng Cisco.
+# Mô hình Packet Tracer (packet_tracer/viqora.pkt) dựng cùng sơ đồ logic với lab, trên thiết bị Cisco có thật.
+# Ràng buộc phần cứng: router 2911 chỉ có 3 cổng GigabitEthernet trên bo mạch (Gi0/0–Gi0/2); cổng thứ tư
+# phải gắn module HWIC-1GE-SFP + SFP quang GLC-LH-SMD (tên cổng GigabitEthernet0/0/0, nối bằng cáp quang).
+# Vì vậy: LAN máy chủ đi chung trunk với các phòng ban (VLAN 20, sub-interface Gi0/2.20) qua switch_may_chu;
+# dây tới chi nhánh 2 và tới nhà mạng 2 là cáp quang qua cổng SFP.
 # bgp_policy: false vì Packet Tracer không hỗ trợ prefix-list/route-map trong BGP (xem packet_tracer/README.md)
 packet_tracer:
   bgp_policy: false
   router_model: "2911"
   switch_model: "2960-24TT"
+  sfp_module: "HWIC-1GE-SFP + GLC-LH-SMD"
+  server_vlan: {id: 20, name: may_chu, subnet: 192.168.20.0/24}
+  blackhole_vlan: {id: 999, name: khong_dung}
+  baseline:
+    domain: viqora.lab
+    user: quan_tri
+    # Mật khẩu CHỈ dùng trong mô hình Packet Tracer của đồ án (không phải mật khẩu thật).
+    secret: Viqora@2026
+    banner: "Thiet bi mang Cong ty CP Viqora - chi nguoi duoc phep moi duoc truy cap"
   interfaces:
-    router_tru_so:      {eth1: GigabitEthernet0/0, eth2: GigabitEthernet0/1, eth3: GigabitEthernet0/2, eth4: GigabitEthernet1/0, eth5: GigabitEthernet2/0}
+    router_tru_so:      {eth1: GigabitEthernet0/0, eth2: GigabitEthernet0/1, eth3: GigabitEthernet0/2, eth4: GigabitEthernet0/2.20, eth5: GigabitEthernet0/0/0}
     router_chi_nhanh:   {eth1: GigabitEthernet0/0, eth2: GigabitEthernet0/1, eth3: GigabitEthernet0/2}
-    router_chi_nhanh_2: {eth1: GigabitEthernet0/0, eth2: GigabitEthernet0/1}
-    router_bien:        {eth1: GigabitEthernet0/0, eth2: GigabitEthernet0/1, eth3: GigabitEthernet0/2, eth4: GigabitEthernet1/0}
+    router_chi_nhanh_2: {eth1: GigabitEthernet0/0/0, eth2: GigabitEthernet0/0}
+    router_bien:        {eth1: GigabitEthernet0/0, eth2: GigabitEthernet0/1, eth3: GigabitEthernet0/2, eth4: GigabitEthernet0/0/0}
     router_nha_mang:    {eth1: GigabitEthernet0/0, eth2: GigabitEthernet0/1, eth3: GigabitEthernet0/2}
-    router_nha_mang_2:  {eth1: GigabitEthernet0/0, eth2: GigabitEthernet0/1}
-    switch_tru_so:      {eth1: GigabitEthernet0/1, eth2: FastEthernet0/1, eth3: FastEthernet0/2, eth4: FastEthernet0/3}
+    router_nha_mang_2:  {eth1: GigabitEthernet0/0/0, eth2: GigabitEthernet0/0}
+  switches:
+    switch_tru_so:
+      role: "Switch phòng ban trụ sở (2960, VLAN 802.1Q)"
+      vlans: [10, 11, 12, 20]
+      ports:
+        GigabitEthernet0/1: {trunk: [10, 11, 12, 20], desc: "trunk toi router_tru_so Gi0/2"}
+        GigabitEthernet0/2: {trunk: [20], desc: "trunk toi switch_may_chu Gi0/1 (VLAN 20 may chu)"}
+        FastEthernet0/1: {access: 10, host: may_ke_toan, desc: "may_ke_toan"}
+        FastEthernet0/2: {access: 11, host: may_kinh_doanh, desc: "may_kinh_doanh"}
+        FastEthernet0/3: {access: 12, host: may_ky_thuat, desc: "may_ky_thuat"}
+      unused: "FastEthernet0/4 - 24"
+    switch_may_chu:
+      role: "Switch LAN máy chủ (2960, VLAN 20)"
+      vlans: [20]
+      ports:
+        GigabitEthernet0/1: {trunk: [20], desc: "trunk toi switch_tru_so Gi0/2"}
+        FastEthernet0/1: {access: 20, host: may_chu_web, desc: "may_chu_web"}
+        FastEthernet0/2: {access: 20, host: may_chu_dns, desc: "may_chu_dns"}
+      unused: "FastEthernet0/3 - 24 , GigabitEthernet0/2"

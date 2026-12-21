@@ -1,0 +1,60 @@
+! switch_may_chu – Switch LAN máy chủ (2960, VLAN 20)
+! Cấu hình Cisco IOS cho Packet Tracer (switch 2960-24TT), SINH TỰ ĐỘNG từ network/viqora.yml.
+! Cách dùng: mở switch trong Packet Tracer > tab CLI > dán toàn bộ nội dung file này.
+enable
+configure terminal
+hostname switch_may_chu
+service password-encryption
+no ip domain-lookup
+ip domain-name viqora.lab
+enable secret Viqora@2026
+username quan_tri privilege 15 secret Viqora@2026
+banner motd #Thiet bi mang Cong ty CP Viqora - chi nguoi duoc phep moi duoc truy cap#
+crypto key generate rsa general-keys modulus 1024
+ip ssh version 2
+line console 0
+ login local
+ logging synchronous
+ exit
+line vty 0 4
+ login local
+ transport input ssh
+ exit
+vlan 20
+ name may_chu
+ exit
+vlan 999
+ name khong_dung
+ exit
+interface GigabitEthernet0/1
+ description trunk toi switch_tru_so Gi0/2
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 20
+ switchport nonegotiate
+ no shutdown
+ exit
+interface FastEthernet0/1
+ description may_chu_web
+ switchport mode access
+ switchport access vlan 20
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+ exit
+interface FastEthernet0/2
+ description may_chu_dns
+ switchport mode access
+ switchport access vlan 20
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+ exit
+interface range FastEthernet0/3 - 24 , GigabitEthernet0/2
+ description cong_khong_dung
+ switchport mode access
+ switchport access vlan 999
+ shutdown
+ exit
+end
+write memory

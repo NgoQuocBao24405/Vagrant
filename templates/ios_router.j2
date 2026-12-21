@@ -4,16 +4,18 @@
 enable
 configure terminal
 hostname {{ r.name }}
-no ip domain-lookup
+{% include "ios_baseline.j2" %}
 interface Loopback0
  ip address {{ r.loopback }} 255.255.255.255
 {% for i in r.iface_list %}
 {% set base = i.name.split(".")[0] %}
-{% set cis = pif[base] ~ ("." ~ i.name.split(".")[1] if "." in i.name else "") %}
+{% set cis = pif[i.name] if i.name in pif else pif[base] ~ "." ~ i.name.split(".")[1] %}
 interface {{ cis }}
  description {{ i.desc }}
 {% if i.vlan is defined %}
  encapsulation dot1Q {{ i.vlan }}
+{% elif "." in cis %}
+ encapsulation dot1Q {{ cis.split(".")[1] }}
 {% endif %}
 {% if i.ip is defined %}
  ip address {{ i.ip | mask }}
@@ -21,7 +23,7 @@ interface {{ cis }}
 {% if i.cost is defined %}
  ip ospf cost {{ i.cost }}
 {% endif %}
-{% if "." not in i.name %}
+{% if "." not in cis %}
  no shutdown
 {% endif %}
 {% endfor %}
@@ -32,7 +34,7 @@ router ospf 1
  network {{ net | wildcard }} area {{ area }}
 {% endfor %}
 {% for i in r.iface_list if i.passive is defined and i.passive %}
- passive-interface {{ pif[i.name.split(".")[0]] ~ ("." ~ i.name.split(".")[1] if "." in i.name else "") }}
+ passive-interface {{ pif[i.name] if i.name in pif else pif[i.name.split(".")[0]] ~ "." ~ i.name.split(".")[1] }}
 {% endfor %}
 {% for a in r.stub_areas %}
  area {{ a }} stub
@@ -75,8 +77,10 @@ router bgp {{ r.bgp.asn }}
  bgp router-id {{ r.loopback }}
 {% for n in r.bgp.neighbors %}
  neighbor {{ n.ip }} remote-as {{ n.asn }}
+{% if m.packet_tracer.bgp_policy %}
  neighbor {{ n.ip }} description {{ n.desc }}
-{% if n.default_originate is defined and n.default_originate %}
+{% endif %}
+{% if n.default_originate is defined and n.default_originate and m.packet_tracer.bgp_policy %}
  neighbor {{ n.ip }} default-originate
 {% endif %}
 {% if m.packet_tracer.bgp_policy %}
