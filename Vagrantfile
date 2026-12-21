@@ -39,16 +39,4 @@ Vagrant.configure("2") do |config|
   # Cai Docker, containerlab, build image. Chay o lan "vagrant up" dau tien
   # hoac khi goi "vagrant provision".
   config.vm.provision "setup", type: "shell", path: "scripts/provision_lab_host.sh"
-
-  # Bridge switch_may_chu (switch LAN may chu cua lab) mat sau moi lan khoi dong lai VM,
-  # nen tao lai o MOI lan up/reload. Kem luat cho phep goi di qua switch_may_chu,
-  # vi Docker dat FORWARD policy DROP (scripts/deploy_network.sh cung lam lai viec nay).
-  config.vm.provision "switch_may_chu", type: "shell", run: "always", inline: <<-SHELL
-    ip link show switch_may_chu >/dev/null 2>&1 || ip link add switch_may_chu type bridge
-    ip link set switch_may_chu up
-    if iptables -nL DOCKER-USER >/dev/null 2>&1; then
-      iptables -C DOCKER-USER -i switch_may_chu -o switch_may_chu -j ACCEPT 2>/dev/null || \
-        iptables -I DOCKER-USER -i switch_may_chu -o switch_may_chu -j ACCEPT
-    fi
-  SHELL
 end

@@ -14,6 +14,7 @@ Dữ liệu sai (trùng IP, dây nối tới thiết bị không có, hai đầu
 import argparse
 import ipaddress
 import os
+import re
 import sys
 
 import jinja2
@@ -95,16 +96,63 @@ def validate(m):
     los = [d["loopback"] for d in m["routers"].values()]
     if len(los) != len(set(los)):
         errors.append("trùng loopback/router-id giữa các router")
+    # 5) tuyến tĩnh: next-hop phải nằm trong mạng nối trực tiếp của router
+    for r, d in m["routers"].items():
+        nets = [ipaddress.ip_interface(p["ip"]).network for p in d["interfaces"].values() if p.get("ip")]
+        for s in d.get("static_routes", []):
+            if not any(ipaddress.ip_address(s["via"]) in n for n in nets):
+                errors.append(f"{r}: tuyến tĩnh qua {s['via']} không nằm trong mạng nối trực tiếp")
+    errors += _validate_vlan(m) + _validate_packet_tracer(m)
+    return errors
+
+
+def _validate_vlan(m):
+    """VLAN phải khai báo, hai đầu trunk cùng danh sách VLAN, cổng access đúng mạng của máy cắm vào."""
+    errors = []
+    for link in m["links"]:
+        dau = []
+        for side in ("a", "b"):
+            node, port = link[side].split(":")
+            p = (_ports(m, node) or {}).get(port)
+            if node in m["switches"] and p is None:
+                errors.append(f"{link['name']}: cổng {link[side]} chưa khai báo trên switch")
+            dau.append(p or {})
+        a, b = dau
+        if ("trunk" in a or "trunk" in b) and a.get("trunk") != b.get("trunk"):
+            errors.append(f"{link['name']}: hai đầu trunk lệch VLAN ({a.get('trunk')} và {b.get('trunk')})")
+        for sw, may in ((a, b), (b, a)):
+            if "access" in sw and may.get("ip"):
+                vlan = m["vlans"].get(sw["access"])
+                if vlan and ipaddress.ip_interface(may["ip"]).ip not in ipaddress.ip_network(vlan["subnet"]):
+                    errors.append(f"{link['name']}: máy {may['ip']} cắm vào VLAN {sw['access']} ({vlan['subnet']})")
+    for s, d in m["switches"].items():
+        for port, p in d["ports"].items():
+            for v in p.get("trunk", [p.get("access")]):
+                if v not in m["vlans"]:
+                    errors.append(f"{s}:{port}: VLAN {v} chưa khai báo trong vlans")
+    return errors
+
+
+def _validate_packet_tracer(m):
+    """Mỗi đầu dây của lab trên router/switch phải có đúng một cổng Cisco: sơ đồ hai bên không thể lệch nhau."""
+    errors = []
+    pif = m.get("packet_tracer", {}).get("interfaces")
+    if pif is None:
+        return errors
+    for link in m["links"]:
+        for side in ("a", "b"):
+            node, port = link[side].split(":")
+            if (node in m["routers"] or node in m["switches"]) and port not in pif.get(node, {}):
+                errors.append(f"{link['name']}: {link[side]} chưa có cổng Cisco trong packet_tracer.interfaces")
+    for node, d in pif.items():
+        if len(set(d.values())) != len(d):
+            errors.append(f"{node}: một cổng Cisco ánh xạ cho hai cổng của lab")
     return errors
 
 
 # ---------------------------------------------------------------- tính dữ liệu dẫn xuất cho mẫu
-def _plist(permit, m):
-    if permit == "company":
-        return list(m["company_prefixes"])
-    if permit == "any":
-        return ["0.0.0.0/0 le 32"]
-    return list(permit)
+def _bgp_networks(nets, m):
+    return list(m["company_prefixes"]) if nets == "company" else list(nets)
 
 
 def _area(a):
@@ -136,29 +184,11 @@ def router_view(m, name):
         v["ospf_networks"] = []
     bgp = r.get("bgp")
     if bgp:
-        nets = bgp.get("networks", [])
-        b = {"asn": bgp["asn"], "networks": _plist(nets, m) if nets else [], "neighbors": []}
-        plists, rmaps = [], []
-        for n in bgp["neighbors"]:
-            nb = dict(n)
-            for direction in ("import", "export"):
-                pol = n.get(direction, {})
-                tag = "IN" if direction == "import" else "OUT"
-                pl_name = f"PL_{n['name']}_{tag}"
-                rm_name = f"RM_{n['name']}_{tag}"
-                plists.append({"name": pl_name, "entries": _plist(pol.get("permit", []), m)})
-                rmaps.append({"name": rm_name, "plist": pl_name,
-                              "local_pref": pol.get("local_pref"),
-                              "prepend": " ".join([str(bgp["asn"])] * pol.get("prepend", 0))})
-                nb[f"rm_{tag.lower()}"] = rm_name
-            b["neighbors"].append(nb)
-        v["bgp"] = b
-        v["prefix_lists"] = plists
-        v["route_maps"] = sorted(rmaps, key=lambda x: x["name"])
-        v["prefix_lists"] = sorted(plists, key=lambda x: x["name"])
+        v["bgp"] = {"asn": bgp["asn"], "networks": _bgp_networks(bgp.get("networks", []), m),
+                    "neighbors": bgp["neighbors"]}
     else:
         v["bgp"] = None
-        v["prefix_lists"], v["route_maps"] = [], []
+    v["static_routes"] = r.get("static_routes", [])
     return v
 
 
@@ -167,32 +197,49 @@ def _cisco_mask(cidr):
     return f"{i.ip} {i.netmask}"
 
 
+def _cisco_net(cidr):
+    n = ipaddress.ip_network(cidr)
+    return f"{n.network_address} {n.netmask}"
+
+
 def _wildcard(cidr):
     n = ipaddress.ip_network(cidr, strict=False)
     return f"{n.network_address} {n.hostmask}"
 
 
-def _cisco_prefix(entry):
-    return entry
+def _cisco_short(name):
+    return name.replace("GigabitEthernet", "Gi").replace("FastEthernet", "Fa")
 
 
 def render_all(m):
     env = jinja2.Environment(loader=jinja2.FileSystemLoader(TEMPLATES), keep_trailing_newline=True,
                              trim_blocks=True, lstrip_blocks=True, undefined=jinja2.StrictUndefined)
-    env.filters.update(area=_area, mask=_cisco_mask, wildcard=_wildcard,
+    env.filters.update(area=_area, mask=_cisco_mask, cisco_net=_cisco_net, wildcard=_wildcard,
                        network=lambda c: str(ipaddress.ip_interface(c).network),
                        addr=lambda c: str(ipaddress.ip_interface(c).ip),
                        netmask=lambda c: str(ipaddress.ip_interface(c).netmask))
     out = {}
     pt_if = m.get("packet_tracer", {}).get("interfaces", {})
+
+    def cisco_desc(text):
+        """Mô tả cổng: "toi router_bien eth1" -> "toi router_bien Gi0/0" (tên cổng thật trên thiết bị Cisco)."""
+        return re.sub(r"(\w+) (eth\d+)\b", lambda g: f"{g[1]} {_cisco_short(pt_if[g[1]][g[2]])}"
+                      if g[2] in pt_if.get(g[1], {}) else g[0], text)
+
+    def cisco_port(endpoint):
+        node, port = endpoint.split(":")
+        return _cisco_short(pt_if[node][port]) if port in pt_if.get(node, {}) else "Fa0"
+
+    env.filters.update(cisco_desc=cisco_desc, cisco_port=cisco_port)
     routers = {r: router_view(m, r) for r in m["routers"]}
     for r, v in routers.items():
         out[f"configs/{r}/frr.conf"] = env.get_template("frr.conf.j2").render(r=v, m=m)
         out[f"packet_tracer/configs/{r}.txt"] = env.get_template("ios_router.j2").render(
             r=v, m=m, pif=pt_if.get(r, {}))
-    for s, d in m.get("packet_tracer", {}).get("switches", {}).items():
+    for s, d in m["switches"].items():
+        vlans = sorted({v for p in d["ports"].values() for v in p.get("trunk", [p.get("access")])})
         out[f"packet_tracer/configs/{s}.txt"] = env.get_template("ios_switch.j2").render(
-            s={"name": s, **d}, m=m)
+            s={"name": s, "vlans": vlans, **d}, m=m, pif=pt_if.get(s, {}))
     records = []
     for h, d in m["hosts"].items():
         records.append((h, "A", str(ipaddress.ip_interface(d["ip"]).ip)))
@@ -203,7 +250,7 @@ def render_all(m):
     out[f"topology/{m['company']['lab']}.clab.yml"] = env.get_template("clab.yml.j2").render(
         m=m, routers=routers)
     out["docs/ip_address_plan.md"] = env.get_template("ip_address_plan.md.j2").render(
-        m=m, routers=routers, pt_if=pt_if)
+        m=m, routers=routers)
     return out
 
 

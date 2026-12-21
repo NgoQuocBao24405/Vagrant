@@ -5,15 +5,16 @@
 - **Vagrant + VirtualBox** dựng máy ảo Ubuntu 24.04 `may-ao-lab` (lớp hạ tầng).
 - **Docker Engine** trong máy ảo chạy mọi thiết bị dưới dạng container (lớp thực thi).
 - **ContainerLab** đọc file YAML để nối các container thành mạng (lớp mô hình).
-- **FRR** chạy OSPF 3 vùng (area 0, 1, 2 stub) và BGP với 2 nhà mạng; switch trụ sở chia **3 VLAN 802.1Q**; **BIND9** và **Nginx** là dịch vụ DNS và Web.
+- **FRR** chạy OSPF 3 vùng (area 0, 1, 2 stub) và BGP với 2 nhà mạng; switch trụ sở chia **4 VLAN 802.1Q** (3 phòng ban + máy chủ); **BIND9** và **Nginx** là dịch vụ DNS và Web.
 - **Một file dữ liệu duy nhất** `network/viqora.yml` sinh ra mọi cấu hình (router, DNS, topology, cấu hình Cisco cho Packet Tracer, bảng IP).
+- **Lab và mô hình Packet Tracer là cùng một mạng**: cùng thiết bị, dây nối, VLAN, IP, OSPF, BGP và tuyến tĩnh; `tests/test_generate_configs.py` báo lỗi nếu hai bên lệch nhau.
 
 ```
 Windows (Vagrant, VirtualBox, Git)
  └─ máy ảo may-ao-lab 192.168.56.10 (Ubuntu 24.04, Docker, containerlab)
-     └─ lab "viqora" – 15 thiết bị
-        Trụ sở     : router_tru_so (ABR area 0/1/2, định tuyến liên VLAN) · switch_tru_so (VLAN 10/11/12)
-                     may_ke_toan · may_kinh_doanh · may_ky_thuat · switch_may_chu · may_chu_web · may_chu_dns
+     └─ lab "viqora" – 16 thiết bị
+        Trụ sở     : router_tru_so (ABR area 0/1/2, định tuyến liên VLAN) · switch_tru_so (VLAN 10/11/12, trunk VLAN 20)
+                     may_ke_toan · may_kinh_doanh · may_ky_thuat · switch_may_chu (VLAN 20) · may_chu_web · may_chu_dns
         Chi nhánh 1: router_chi_nhanh (area 1, 2 đường lên) · may_tinh_chi_nhanh
         Chi nhánh 2: router_chi_nhanh_2 (area 2 stub) · may_tinh_chi_nhanh_2
         Biên       : router_bien (ABR + ASBR, AS65001)
@@ -92,18 +93,18 @@ Bằng chứng ghi vào `docs/evidence/TCxx_*.log`, số đo gom vào `docs/evid
 |---|---|---|---|
 | `tests/test_vagrant_lifecycle.ps1` (Windows) | TC05, TC06, NFR01 | snapshot; box cục bộ, checksum sai bị từ chối; đo `vagrant up` | ~3 phút |
 | `tests/test_smoke.sh` | – | 15 phép kiểm tra nhanh OSPF/BGP/VLAN/ping/DNS/HTTP | ~15 s |
-| `tests/test_lab_operations.sh` | TC10–TC13, TC18, TC19 | cú pháp topology, triển khai 15 container, truy cập thiết bị, đổi cấu hình qua mã | ~5 phút |
-| `tests/test_network_functions.sh` | TC13–TC17 | OSPF nhiều vùng, eBGP, eBGP không chính sách, ma trận ping 8 máy + traceroute, DNS/Web | 1–6 phút |
+| `tests/test_lab_operations.sh` | TC10–TC13, TC18, TC19 | cú pháp topology, triển khai 16 container, truy cập thiết bị, đổi cấu hình qua mã | ~5 phút |
+| `tests/test_network_functions.sh` | TC13–TC17 | OSPF nhiều vùng, eBGP, eBGP theo RFC 8212, ma trận ping 8 máy + traceroute, DNS/Web | 1–6 phút |
 | `tests/test_link_failure.sh` | TC20, TC21 | rút dây; lỗi im lặng với timer OSPF mặc định và tinh chỉnh | ~9 phút |
 | `tests/test_link_degradation.sh` | TC22 | netem: trễ, jitter, mất gói, giới hạn băng thông | ~2 phút |
 | `tests/test_packet_capture.sh` | TC23 | bắt gói OSPF, BGP, DNS, HTTP ra `.pcap` | ~1 phút |
 | `tests/test_reproducibility.sh` | TC25, TC26 | 3 chu kỳ gỡ → dựng → kiểm thử; RAM/CPU | ~6 phút |
 | `scripts/export_offline_images.sh` + `tests/test_offline_deploy.sh` | TC26 | dựng lab khi không có Internet | ~3 phút |
 | `tests/test_evidence_coverage.sh` | TC27 | mỗi test case có tệp bằng chứng | vài giây |
-| `tests/test_config_generation.sh` | TC28, TC33, TC34 | bộ sinh cấu hình (23 unittest, gồm 7 kiểm tra mô hình Packet Tracer); cấu hình đang chạy khớp mã, sửa tay bị phát hiện | ~1 phút |
+| `tests/test_config_generation.sh` | TC28, TC33, TC34 | bộ sinh cấu hình (33 unittest, gồm kiểm tra mô hình Packet Tracer và chống lệch lab ↔ Packet Tracer); cấu hình đang chạy khớp mã, sửa tay bị phát hiện | ~1 phút |
 | `tests/test_vlan_segmentation.sh` | TC29 | trunk/access, cách ly lớp 2 giữa VLAN, định tuyến liên VLAN | ~30 s |
 | `tests/test_ospf_multi_area.sh` | TC30 | ABR 3 vùng, area 2 stub chỉ nhận default O IA | ~20 s |
-| `tests/test_isp_redundancy.sh` | TC31, TC32 | chính sách 2 nhà mạng; rút dây nhà mạng 1 tự chuyển nhà mạng 2 và quay về | ~2 phút |
+| `tests/test_isp_redundancy.sh` | TC31, TC32 | 2 nhà mạng, tuyến tĩnh dự phòng (floating static AD 250); rút dây nhà mạng 1 tự chuyển nhà mạng 2 và quay về | ~2 phút |
 | `.github/workflows/lab_ci.yml` | TC24 | CI: TC28 + dựng lab + TC13–17, TC29–32; job thứ hai cố ý cấu hình sai và phải bị phát hiện | vài phút |
 
 Chạy trong máy ảo: `cd /vagrant && ./tests/<tên script>`. Bộ sinh cấu hình chạy được cả trên Windows (cần Python 3 + `pip install pyyaml jinja2`).

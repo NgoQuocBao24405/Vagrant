@@ -23,17 +23,17 @@ line vty 0 4
 interface Loopback0
  ip address 10.255.0.1 255.255.255.255
 interface GigabitEthernet0/0
- description day_tru_so_bien toi router_bien eth1
+ description day_tru_so_bien toi router_bien Gi0/0
  ip address 10.0.0.1 255.255.255.252
  ip ospf cost 10
  no shutdown
 interface GigabitEthernet0/1
- description day_tru_so_chi_nhanh toi router_chi_nhanh eth1
+ description day_tru_so_chi_nhanh toi router_chi_nhanh Gi0/0
  ip address 10.0.0.5 255.255.255.252
  ip ospf cost 10
  no shutdown
 interface GigabitEthernet0/2
- description day_trunk_tru_so toi switch_tru_so eth1 (trunk VLAN 10,11,12)
+ description day_trunk_tru_so toi switch_tru_so Gi0/1 (trunk VLAN 10,11,12,20)
  no shutdown
 interface GigabitEthernet0/2.10
  description gateway VLAN 10 Ke toan
@@ -48,11 +48,11 @@ interface GigabitEthernet0/2.12
  encapsulation dot1Q 12
  ip address 192.168.12.1 255.255.255.0
 interface GigabitEthernet0/2.20
- description day_tru_so_switch LAN may chu (switch_may_chu)
+ description gateway VLAN 20 May chu
  encapsulation dot1Q 20
  ip address 192.168.20.1 255.255.255.0
 interface GigabitEthernet0/0/0
- description day_tru_so_chi_nhanh_2 toi router_chi_nhanh_2 eth1
+ description day_tru_so_chi_nhanh_2 toi router_chi_nhanh_2 Gi0/0/0
  ip address 10.0.0.13 255.255.255.252
  ip ospf cost 10
  no shutdown

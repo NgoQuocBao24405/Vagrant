@@ -29,6 +29,7 @@ vlans:
   10: {name: ke_toan, label: "Kế toán", subnet: 192.168.10.0/24}
   11: {name: kinh_doanh, label: "Kinh doanh", subnet: 192.168.11.0/24}
   12: {name: ky_thuat, label: "Kỹ thuật", subnet: 192.168.12.0/24}
+  20: {name: may_chu, label: "Máy chủ", subnet: 192.168.20.0/24}
 
 # Tiền tố mạng nội bộ công ty quảng bá ra hai nhà mạng
 company_prefixes:
@@ -51,12 +52,12 @@ routers:
     interfaces:
       eth1: {ip: 10.0.0.1/30, area: 0, cost: 10, p2p: true, desc: "day_tru_so_bien toi router_bien eth1"}
       eth2: {ip: 10.0.0.5/30, area: 1, cost: 10, p2p: true, desc: "day_tru_so_chi_nhanh toi router_chi_nhanh eth1"}
-      eth3: {trunk: [10, 11, 12], desc: "day_trunk_tru_so toi switch_tru_so eth1 (trunk VLAN 10,11,12)"}
+      eth3: {trunk: [10, 11, 12, 20], desc: "day_trunk_tru_so toi switch_tru_so eth1 (trunk VLAN 10,11,12,20)"}
       eth3.10: {ip: 192.168.10.1/24, area: 0, passive: true, vlan: 10, desc: "gateway VLAN 10 Ke toan"}
       eth3.11: {ip: 192.168.11.1/24, area: 0, passive: true, vlan: 11, desc: "gateway VLAN 11 Kinh doanh"}
       eth3.12: {ip: 192.168.12.1/24, area: 0, passive: true, vlan: 12, desc: "gateway VLAN 12 Ky thuat"}
-      eth4: {ip: 192.168.20.1/24, area: 0, passive: true, desc: "day_tru_so_switch LAN may chu (switch_may_chu)"}
-      eth5: {ip: 10.0.0.13/30, area: 2, cost: 10, p2p: true, desc: "day_tru_so_chi_nhanh_2 toi router_chi_nhanh_2 eth1"}
+      eth3.20: {ip: 192.168.20.1/24, area: 0, passive: true, vlan: 20, desc: "gateway VLAN 20 May chu"}
+      eth4: {ip: 10.0.0.13/30, area: 2, cost: 10, p2p: true, desc: "day_tru_so_chi_nhanh_2 toi router_chi_nhanh_2 eth1"}
 
   router_chi_nhanh:
     role: "Router chi nhánh 1 (area 1, hai đường lên: trụ sở và router biên)"
@@ -78,7 +79,7 @@ routers:
       loopback_area: 2
       stub_areas: [2]
     interfaces:
-      eth1: {ip: 10.0.0.14/30, area: 2, cost: 10, p2p: true, desc: "day_tru_so_chi_nhanh_2 toi router_tru_so eth5"}
+      eth1: {ip: 10.0.0.14/30, area: 2, cost: 10, p2p: true, desc: "day_tru_so_chi_nhanh_2 toi router_tru_so eth4"}
       eth2: {ip: 192.168.40.1/24, area: 2, passive: true, desc: "day_lan_chi_nhanh_2 LAN chi nhanh 2"}
 
   router_bien:
@@ -94,22 +95,17 @@ routers:
       eth2: {ip: 10.0.0.10/30, area: 1, cost: 10, p2p: true, desc: "day_bien_chi_nhanh toi router_chi_nhanh eth2"}
       eth3: {ip: 203.0.113.2/30, desc: "day_bien_nha_mang toi router_nha_mang eth1 (nha mang 1, duong chinh)"}
       eth4: {ip: 203.0.113.6/30, desc: "day_bien_nha_mang_2 toi router_nha_mang_2 eth1 (nha mang 2, du phong)"}
+    # Hai nhà mạng: đường chính là tuyến tĩnh AD 1, đường dự phòng là floating static AD 250.
+    # Dùng chung cho lab (FRR) và Packet Tracer, vì Packet Tracer không có route-map/prefix-list trong BGP.
+    static_routes:
+      - {prefix: 0.0.0.0/0, via: 203.0.113.1, distance: 1, desc: "nha mang 1 (duong chinh)"}
+      - {prefix: 0.0.0.0/0, via: 203.0.113.5, distance: 250, desc: "nha mang 2 (du phong)"}
     bgp:
       asn: 65001
       networks: company
       neighbors:
-        - ip: 203.0.113.1
-          asn: 65000
-          name: NHA_MANG_1
-          desc: "router_nha_mang AS65000 (duong chinh)"
-          import: {permit: [0.0.0.0/0, 198.51.100.0/24], local_pref: 200}
-          export: {permit: company}
-        - ip: 203.0.113.5
-          asn: 65002
-          name: NHA_MANG_2
-          desc: "router_nha_mang_2 AS65002 (du phong)"
-          import: {permit: [0.0.0.0/0, 198.51.100.0/24]}
-          export: {permit: company, prepend: 3}
+        - {ip: 203.0.113.1, asn: 65000, desc: "router_nha_mang AS65000 (duong chinh)"}
+        - {ip: 203.0.113.5, asn: 65002, desc: "router_nha_mang_2 AS65002 (du phong)"}
 
   router_nha_mang:
     role: "Nhà mạng 1 (ISP, AS65000): đường chính, nối mạng Internet giả lập"
@@ -124,19 +120,8 @@ routers:
       asn: 65000
       networks: [198.51.100.0/24]
       neighbors:
-        - ip: 203.0.113.2
-          asn: 65001
-          name: KHACH_VIQORA
-          desc: "router_bien AS65001 (Viqora)"
-          default_originate: true
-          import: {permit: ["192.168.0.0/16 le 24"]}
-          export: {permit: [0.0.0.0/0, 198.51.100.0/24]}
-        - ip: 203.0.113.10
-          asn: 65002
-          name: NHA_MANG_2
-          desc: "router_nha_mang_2 AS65002 (doi tac)"
-          import: {permit: any}
-          export: {permit: any}
+        - {ip: 203.0.113.2, asn: 65001, desc: "router_bien AS65001 (Viqora)"}
+        - {ip: 203.0.113.10, asn: 65002, desc: "router_nha_mang_2 AS65002 (doi tac)"}
 
   router_nha_mang_2:
     role: "Nhà mạng 2 (ISP, AS65002): đường dự phòng"
@@ -149,33 +134,26 @@ routers:
     bgp:
       asn: 65002
       neighbors:
-        - ip: 203.0.113.6
-          asn: 65001
-          name: KHACH_VIQORA
-          desc: "router_bien AS65001 (Viqora)"
-          default_originate: true
-          import: {permit: ["192.168.0.0/16 le 24"]}
-          export: {permit: [0.0.0.0/0, 198.51.100.0/24]}
-        - ip: 203.0.113.9
-          asn: 65000
-          name: NHA_MANG_1
-          desc: "router_nha_mang AS65000 (doi tac)"
-          import: {permit: any}
-          export: {permit: any}
+        - {ip: 203.0.113.6, asn: 65001, desc: "router_bien AS65001 (Viqora)"}
+        - {ip: 203.0.113.9, asn: 65000, desc: "router_nha_mang AS65000 (doi tac)"}
 
 switches:
   switch_tru_so:
-    role: "Switch phòng ban trụ sở (VLAN 802.1Q)"
-    kind: vlan
+    role: "Switch phòng ban trụ sở (VLAN 802.1Q), nối tiếp xuống switch máy chủ"
     mgmt: 172.20.20.51
     ports:
-      eth1: {trunk: [10, 11, 12], desc: "trunk toi router_tru_so eth3"}
+      eth1: {trunk: [10, 11, 12, 20], desc: "trunk toi router_tru_so eth3"}
       eth2: {access: 10, desc: "may_ke_toan"}
       eth3: {access: 11, desc: "may_kinh_doanh"}
       eth4: {access: 12, desc: "may_ky_thuat"}
+      eth5: {trunk: [20], desc: "trunk toi switch_may_chu eth1 (VLAN 20 may chu)"}
   switch_may_chu:
-    role: "Switch LAN máy chủ (Linux bridge trên máy ảo)"
-    kind: bridge
+    role: "Switch LAN máy chủ (VLAN 20)"
+    mgmt: 172.20.20.52
+    ports:
+      eth1: {trunk: [20], desc: "trunk toi switch_tru_so eth5"}
+      eth2: {access: 20, desc: "may_chu_web"}
+      eth3: {access: 20, desc: "may_chu_dns"}
 
 hosts:
   may_ke_toan:        {role: "Máy tính phòng Kế toán (VLAN 10)", mgmt: 172.20.20.21, ip: 192.168.10.100/24, gw: 192.168.10.1, iperf_server: true}
@@ -209,17 +187,17 @@ links:
   - {name: day_tru_so_bien, a: "router_tru_so:eth1", b: "router_bien:eth1", purpose: "OSPF area 0"}
   - {name: day_tru_so_chi_nhanh, a: "router_tru_so:eth2", b: "router_chi_nhanh:eth1", purpose: "OSPF area 1 (đường chính chi nhánh 1)"}
   - {name: day_bien_chi_nhanh, a: "router_chi_nhanh:eth2", b: "router_bien:eth2", purpose: "OSPF area 1 (đường dự phòng chi nhánh 1)"}
-  - {name: day_tru_so_chi_nhanh_2, a: "router_tru_so:eth5", b: "router_chi_nhanh_2:eth1", purpose: "OSPF area 2 stub"}
+  - {name: day_tru_so_chi_nhanh_2, a: "router_tru_so:eth4", b: "router_chi_nhanh_2:eth1", purpose: "OSPF area 2 stub"}
   - {name: day_bien_nha_mang, a: "router_bien:eth3", b: "router_nha_mang:eth1", purpose: "eBGP AS65001–AS65000 (nhà mạng 1, chính)"}
   - {name: day_bien_nha_mang_2, a: "router_bien:eth4", b: "router_nha_mang_2:eth1", purpose: "eBGP AS65001–AS65002 (nhà mạng 2, dự phòng)"}
   - {name: day_hai_nha_mang, a: "router_nha_mang:eth3", b: "router_nha_mang_2:eth2", purpose: "eBGP AS65000–AS65002 (giữa hai nhà mạng)"}
-  - {name: day_trunk_tru_so, a: "router_tru_so:eth3", b: "switch_tru_so:eth1", purpose: "Trunk 802.1Q VLAN 10/11/12"}
+  - {name: day_trunk_tru_so, a: "router_tru_so:eth3", b: "switch_tru_so:eth1", purpose: "Trunk 802.1Q VLAN 10/11/12/20"}
   - {name: day_ke_toan, a: "switch_tru_so:eth2", b: "may_ke_toan:eth1", purpose: "Access VLAN 10"}
   - {name: day_kinh_doanh, a: "switch_tru_so:eth3", b: "may_kinh_doanh:eth1", purpose: "Access VLAN 11"}
   - {name: day_ky_thuat, a: "switch_tru_so:eth4", b: "may_ky_thuat:eth1", purpose: "Access VLAN 12"}
-  - {name: day_tru_so_switch, a: "router_tru_so:eth4", b: "switch_may_chu:sw_tru_so", purpose: "LAN máy chủ"}
-  - {name: day_web_switch, a: "may_chu_web:eth1", b: "switch_may_chu:sw_web", purpose: "LAN máy chủ"}
-  - {name: day_dns_switch, a: "may_chu_dns:eth1", b: "switch_may_chu:sw_dns", purpose: "LAN máy chủ"}
+  - {name: day_switch_may_chu, a: "switch_tru_so:eth5", b: "switch_may_chu:eth1", purpose: "Trunk 802.1Q VLAN 20 (máy chủ)"}
+  - {name: day_web, a: "switch_may_chu:eth2", b: "may_chu_web:eth1", purpose: "Access VLAN 20"}
+  - {name: day_dns, a: "switch_may_chu:eth3", b: "may_chu_dns:eth1", purpose: "Access VLAN 20"}
   - {name: day_lan_chi_nhanh, a: "router_chi_nhanh:eth3", b: "may_tinh_chi_nhanh:eth1", purpose: "LAN chi nhánh 1"}
   - {name: day_lan_chi_nhanh_2, a: "router_chi_nhanh_2:eth2", b: "may_tinh_chi_nhanh_2:eth1", purpose: "LAN chi nhánh 2"}
   - {name: day_nha_mang_internet, a: "router_nha_mang:eth2", b: "may_ngoai_internet:eth1", purpose: "\"Internet\""}
@@ -232,18 +210,14 @@ dns:
     - {name: www, type: CNAME, value: web}
     - {name: inet, type: A, value: 198.51.100.10}
 
-# Mô hình Packet Tracer (packet_tracer/viqora.pkt) dựng cùng sơ đồ logic với lab, trên thiết bị Cisco có thật.
-# Ràng buộc phần cứng: router 2911 chỉ có 3 cổng GigabitEthernet trên bo mạch (Gi0/0–Gi0/2); cổng thứ tư
-# phải gắn module HWIC-1GE-SFP + SFP quang GLC-LH-SMD (tên cổng GigabitEthernet0/0/0, nối bằng cáp quang).
-# Vì vậy: LAN máy chủ đi chung trunk với các phòng ban (VLAN 20, sub-interface Gi0/2.20) qua switch_may_chu;
-# dây tới chi nhánh 2 và tới nhà mạng 2 là cáp quang qua cổng SFP.
-# bgp_policy: false vì Packet Tracer không hỗ trợ prefix-list/route-map trong BGP (xem packet_tracer/README.md)
+# Mô hình Packet Tracer (packet_tracer/viqora.pkt) và lab ContainerLab là CÙNG MỘT mạng: cùng thiết bị, dây nối, VLAN, IP.
+# Phần dưới chỉ ánh xạ tên cổng Linux -> cổng Cisco và khai báo thứ chỉ có trên thiết bị Cisco; không khai báo lại mạng.
+# Router 2911 có 3 cổng GigabitEthernet trên bo mạch (Gi0/0–Gi0/2); cổng thứ tư là module HWIC-1GE-SFP +
+# SFP quang GLC-LH-SMD (GigabitEthernet0/0/0). Vì vậy LAN máy chủ là VLAN 20 đi chung trunk, ở cả lab lẫn mô hình.
 packet_tracer:
-  bgp_policy: false
   router_model: "2911"
   switch_model: "2960-24TT"
   sfp_module: "HWIC-1GE-SFP + GLC-LH-SMD"
-  server_vlan: {id: 20, name: may_chu, subnet: 192.168.20.0/24}
   blackhole_vlan: {id: 999, name: khong_dung}
   baseline:
     domain: viqora.lab
@@ -252,28 +226,15 @@ packet_tracer:
     secret: Viqora@2026
     banner: "Thiet bi mang Cong ty CP Viqora - chi nguoi duoc phep moi duoc truy cap"
   interfaces:
-    router_tru_so:      {eth1: GigabitEthernet0/0, eth2: GigabitEthernet0/1, eth3: GigabitEthernet0/2, eth4: GigabitEthernet0/2.20, eth5: GigabitEthernet0/0/0}
+    router_tru_so:      {eth1: GigabitEthernet0/0, eth2: GigabitEthernet0/1, eth3: GigabitEthernet0/2, eth4: GigabitEthernet0/0/0}
     router_chi_nhanh:   {eth1: GigabitEthernet0/0, eth2: GigabitEthernet0/1, eth3: GigabitEthernet0/2}
     router_chi_nhanh_2: {eth1: GigabitEthernet0/0/0, eth2: GigabitEthernet0/0}
     router_bien:        {eth1: GigabitEthernet0/0, eth2: GigabitEthernet0/1, eth3: GigabitEthernet0/2, eth4: GigabitEthernet0/0/0}
     router_nha_mang:    {eth1: GigabitEthernet0/0, eth2: GigabitEthernet0/1, eth3: GigabitEthernet0/2}
     router_nha_mang_2:  {eth1: GigabitEthernet0/0/0, eth2: GigabitEthernet0/0}
-  switches:
-    switch_tru_so:
-      role: "Switch phòng ban trụ sở (2960, VLAN 802.1Q)"
-      vlans: [10, 11, 12, 20]
-      ports:
-        GigabitEthernet0/1: {trunk: [10, 11, 12, 20], desc: "trunk toi router_tru_so Gi0/2"}
-        GigabitEthernet0/2: {trunk: [20], desc: "trunk toi switch_may_chu Gi0/1 (VLAN 20 may chu)"}
-        FastEthernet0/1: {access: 10, host: may_ke_toan, desc: "may_ke_toan"}
-        FastEthernet0/2: {access: 11, host: may_kinh_doanh, desc: "may_kinh_doanh"}
-        FastEthernet0/3: {access: 12, host: may_ky_thuat, desc: "may_ky_thuat"}
-      unused: "FastEthernet0/4 - 24"
-    switch_may_chu:
-      role: "Switch LAN máy chủ (2960, VLAN 20)"
-      vlans: [20]
-      ports:
-        GigabitEthernet0/1: {trunk: [20], desc: "trunk toi switch_tru_so Gi0/2"}
-        FastEthernet0/1: {access: 20, host: may_chu_web, desc: "may_chu_web"}
-        FastEthernet0/2: {access: 20, host: may_chu_dns, desc: "may_chu_dns"}
-      unused: "FastEthernet0/3 - 24 , GigabitEthernet0/2"
+    switch_tru_so:      {eth1: GigabitEthernet0/1, eth2: FastEthernet0/1, eth3: FastEthernet0/2, eth4: FastEthernet0/3, eth5: GigabitEthernet0/2}
+    switch_may_chu:     {eth1: GigabitEthernet0/1, eth2: FastEthernet0/1, eth3: FastEthernet0/2}
+  # Cổng 2960 không dùng: tắt và đưa vào VLAN blackhole
+  unused_ports:
+    switch_tru_so: "FastEthernet0/4 - 24"
+    switch_may_chu: "FastEthernet0/3 - 24 , GigabitEthernet0/2"

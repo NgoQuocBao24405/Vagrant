@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # simulate_isp_failover.sh – trình diễn sự cố nhà mạng: "rút dây" nhà mạng 1 (router_bien eth3),
-# công ty tự chuyển sang nhà mạng 2 nhờ BGP, rồi "cắm lại" thì tự quay về nhà mạng 1.
+# công ty tự chuyển sang nhà mạng 2 nhờ tuyến tĩnh dự phòng (floating static) và BGP, rồi "cắm lại" thì tự quay về nhà mạng 1.
 # Dùng khi demo trước hội đồng; số đo chính thức nằm ở tests/test_isp_redundancy.sh (TC31, TC32).
 # Chạy trong máy ảo khi lab đang chạy:  cd /vagrant && ./scripts/simulate_isp_failover.sh   (-b: nhấn Enter từng bước)
 set -euo pipefail
@@ -20,7 +20,7 @@ trang_thai() {
 }
 trap 'docker exec router_bien ip link set eth3 up >/dev/null 2>&1 || true' EXIT
 
-echo; echo "${B}${C}1) Bình thường: hai nhà mạng đều tốt, nhà mạng 1 là đường chính (local-preference 200)${R}"
+echo; echo "${B}${C}1) Bình thường: hai nhà mạng đều tốt, nhà mạng 1 là đường chính (tuyến tĩnh AD 1)${R}"
 docker exec router_bien vtysh -c "show bgp summary" | sed -n '/Neighbor/,/^$/p' | sed 's/^/  /'
 trang_thai; cho
 
@@ -28,7 +28,7 @@ echo; echo "${B}${C}2) Sự cố: rút dây nhà mạng 1 (router_bien eth3 down
 docker exec router_bien ip link set eth3 down
 t0=$(date +%s.%N)
 until [ "$(nexthop)" = 203.0.113.5 ]; do sleep 0.2; done
-echo "  BGP chuyển sang nhà mạng 2 sau ${B}$(printf '%.1f' "$(echo "$(date +%s.%N) - $t0" | bc)") giây${R}"
+echo "  Đã chuyển sang nhà mạng 2 sau ${B}$(printf '%.1f' "$(echo "$(date +%s.%N) - $t0" | bc)") giây${R}"
 trang_thai; cho
 
 echo; echo "${B}${C}3) Khắc phục: cắm lại dây nhà mạng 1${R}"

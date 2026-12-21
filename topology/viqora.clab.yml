@@ -1,4 +1,4 @@
-# Lab "viqora" – mạng Công ty Cổ phần Viqora: trụ sở (3 VLAN + LAN máy chủ), 2 chi nhánh, 2 nhà mạng.
+# Lab "viqora" – mạng Công ty Cổ phần Viqora: trụ sở (3 VLAN phòng ban + VLAN máy chủ), 2 chi nhánh, 2 nhà mạng.
 # SINH TỰ ĐỘNG từ network/viqora.yml bằng scripts/generate_configs.py – không sửa tay.
 # Dựng lab trong máy ảo:  cd /vagrant && ./scripts/deploy_network.sh
 # Bảng địa chỉ IP: docs/ip_address_plan.md
@@ -35,6 +35,8 @@ topology:
         - ip link set eth3.11 up
         - ip link add link eth3 name eth3.12 type vlan id 12
         - ip link set eth3.12 up
+        - ip link add link eth3 name eth3.20 type vlan id 20
+        - ip link set eth3.20 up
     router_chi_nhanh:
       group: routers
       mgmt-ipv4: 172.20.20.12
@@ -62,7 +64,7 @@ topology:
       daemons: [bgpd]
 
     switch_tru_so:
-      # Switch phòng ban trụ sở (VLAN 802.1Q): Linux bridge bật lọc VLAN chạy trong container
+      # Switch phòng ban trụ sở (VLAN 802.1Q), nối tiếp xuống switch máy chủ: Linux bridge bật lọc VLAN chạy trong container
       group: hosts
       mgmt-ipv4: 172.20.20.51
       exec:
@@ -71,6 +73,7 @@ topology:
         - bridge vlan add dev eth1 vid 10
         - bridge vlan add dev eth1 vid 11
         - bridge vlan add dev eth1 vid 12
+        - bridge vlan add dev eth1 vid 20
         - ip link set eth1 up
         - ip link set eth2 master br0
         - bridge vlan add dev eth2 vid 10 pvid untagged
@@ -81,10 +84,27 @@ topology:
         - ip link set eth4 master br0
         - bridge vlan add dev eth4 vid 12 pvid untagged
         - ip link set eth4 up
+        - ip link set eth5 master br0
+        - bridge vlan add dev eth5 vid 20
+        - ip link set eth5 up
         - ip link set br0 up
 
     switch_may_chu:
-      kind: bridge            # Linux bridge trên máy ảo, deploy_network.sh tạo trước
+      # Switch LAN máy chủ (VLAN 20): Linux bridge bật lọc VLAN chạy trong container
+      group: hosts
+      mgmt-ipv4: 172.20.20.52
+      exec:
+        - ip link add br0 type bridge vlan_filtering 1 vlan_default_pvid 0
+        - ip link set eth1 master br0
+        - bridge vlan add dev eth1 vid 20
+        - ip link set eth1 up
+        - ip link set eth2 master br0
+        - bridge vlan add dev eth2 vid 20 pvid untagged
+        - ip link set eth2 up
+        - ip link set eth3 master br0
+        - bridge vlan add dev eth3 vid 20 pvid untagged
+        - ip link set eth3 up
+        - ip link set br0 up
 
     may_ke_toan:
       group: hosts
@@ -162,17 +182,17 @@ topology:
     - endpoints: ["router_tru_so:eth1", "router_bien:eth1"]   # day_tru_so_bien: OSPF area 0
     - endpoints: ["router_tru_so:eth2", "router_chi_nhanh:eth1"]   # day_tru_so_chi_nhanh: OSPF area 1 (đường chính chi nhánh 1)
     - endpoints: ["router_chi_nhanh:eth2", "router_bien:eth2"]   # day_bien_chi_nhanh: OSPF area 1 (đường dự phòng chi nhánh 1)
-    - endpoints: ["router_tru_so:eth5", "router_chi_nhanh_2:eth1"]   # day_tru_so_chi_nhanh_2: OSPF area 2 stub
+    - endpoints: ["router_tru_so:eth4", "router_chi_nhanh_2:eth1"]   # day_tru_so_chi_nhanh_2: OSPF area 2 stub
     - endpoints: ["router_bien:eth3", "router_nha_mang:eth1"]   # day_bien_nha_mang: eBGP AS65001–AS65000 (nhà mạng 1, chính)
     - endpoints: ["router_bien:eth4", "router_nha_mang_2:eth1"]   # day_bien_nha_mang_2: eBGP AS65001–AS65002 (nhà mạng 2, dự phòng)
     - endpoints: ["router_nha_mang:eth3", "router_nha_mang_2:eth2"]   # day_hai_nha_mang: eBGP AS65000–AS65002 (giữa hai nhà mạng)
-    - endpoints: ["router_tru_so:eth3", "switch_tru_so:eth1"]   # day_trunk_tru_so: Trunk 802.1Q VLAN 10/11/12
+    - endpoints: ["router_tru_so:eth3", "switch_tru_so:eth1"]   # day_trunk_tru_so: Trunk 802.1Q VLAN 10/11/12/20
     - endpoints: ["switch_tru_so:eth2", "may_ke_toan:eth1"]   # day_ke_toan: Access VLAN 10
     - endpoints: ["switch_tru_so:eth3", "may_kinh_doanh:eth1"]   # day_kinh_doanh: Access VLAN 11
     - endpoints: ["switch_tru_so:eth4", "may_ky_thuat:eth1"]   # day_ky_thuat: Access VLAN 12
-    - endpoints: ["router_tru_so:eth4", "switch_may_chu:sw_tru_so"]   # day_tru_so_switch: LAN máy chủ
-    - endpoints: ["may_chu_web:eth1", "switch_may_chu:sw_web"]   # day_web_switch: LAN máy chủ
-    - endpoints: ["may_chu_dns:eth1", "switch_may_chu:sw_dns"]   # day_dns_switch: LAN máy chủ
+    - endpoints: ["switch_tru_so:eth5", "switch_may_chu:eth1"]   # day_switch_may_chu: Trunk 802.1Q VLAN 20 (máy chủ)
+    - endpoints: ["switch_may_chu:eth2", "may_chu_web:eth1"]   # day_web: Access VLAN 20
+    - endpoints: ["switch_may_chu:eth3", "may_chu_dns:eth1"]   # day_dns: Access VLAN 20
     - endpoints: ["router_chi_nhanh:eth3", "may_tinh_chi_nhanh:eth1"]   # day_lan_chi_nhanh: LAN chi nhánh 1
     - endpoints: ["router_chi_nhanh_2:eth2", "may_tinh_chi_nhanh_2:eth1"]   # day_lan_chi_nhanh_2: LAN chi nhánh 2
     - endpoints: ["router_nha_mang:eth2", "may_ngoai_internet:eth1"]   # day_nha_mang_internet: "Internet"

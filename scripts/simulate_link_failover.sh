@@ -120,7 +120,7 @@ so_do() { # vẽ sơ đồ: đường đang dùng = xanh đậm, dây đứt = �
   [ "$DAY_DUT" = 1 ] && { c_l02="$d"; l02="═══ ✘ L02 ✘ ═══"; }
   echo
   echo "  ${B}Sơ đồ:${R} ${g}xanh = đường gói tin đang đi${R}   ${d}đỏ ✘ = dây bị rút${R}   ${m}mờ = không dùng${R}"
-  echo "  ${c_pc}may_tinh_chi_nhanh ── ${c_cn}router_chi_nhanh${R} ${c_l02}${l02}${R} ${c_ts}router_tru_so ── switch_may_chu ── may_chu_web${R}"
+  echo "  ${c_pc}may_tinh_chi_nhanh ── ${c_cn}router_chi_nhanh${R} ${c_l02}${l02}${R} ${c_ts}router_tru_so ── switch_tru_so ── switch_may_chu ── may_chu_web${R}"
   printf "  %30s${c_vong}║${R}%30s${c_vong}║${R}\n" "" ""
   printf "  %29s${c_vong}L03${R}%28s${c_vong}L01${R}\n" "" ""
   printf "  %30s${c_vong}║${R}%30s${c_vong}║${R}\n" "" ""

@@ -2,22 +2,21 @@
 ! Cấu hình Cisco IOS cho Packet Tracer (switch {{ m.packet_tracer.switch_model }}), SINH TỰ ĐỘNG từ network/viqora.yml.
 ! Cách dùng: mở switch trong Packet Tracer > tab CLI > dán toàn bộ nội dung file này.
 {% set bh = m.packet_tracer.blackhole_vlan %}
-{% set sv = m.packet_tracer.server_vlan %}
 enable
 configure terminal
 hostname {{ s.name }}
 {% include "ios_baseline.j2" %}
 {% for vid in s.vlans %}
 vlan {{ vid }}
- name {{ m.vlans[vid].name if vid in m.vlans else sv.name }}
+ name {{ m.vlans[vid].name }}
  exit
 {% endfor %}
 vlan {{ bh.id }}
  name {{ bh.name }}
  exit
 {% for p, d in s.ports.items() %}
-interface {{ p }}
- description {{ d.desc }}
+interface {{ pif[p] }}
+ description {{ d.desc | cisco_desc }}
 {% if d.trunk is defined %}
  switchport mode trunk
  switchport trunk native vlan {{ bh.id }}
@@ -32,7 +31,7 @@ interface {{ p }}
  no shutdown
  exit
 {% endfor %}
-interface range {{ s.unused }}
+interface range {{ m.packet_tracer.unused_ports[s.name] }}
  description cong_khong_dung
  switchport mode access
  switchport access vlan {{ bh.id }}

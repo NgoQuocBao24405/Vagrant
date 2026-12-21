@@ -23,16 +23,13 @@ line vty 0 4
 interface Loopback0
  ip address 10.255.0.6 255.255.255.255
 interface GigabitEthernet0/0/0
- description day_bien_nha_mang_2 toi router_bien eth4 (khach hang Viqora)
+ description day_bien_nha_mang_2 toi router_bien Gi0/0/0 (khach hang Viqora)
  ip address 203.0.113.5 255.255.255.252
  no shutdown
 interface GigabitEthernet0/0
- description day_hai_nha_mang toi router_nha_mang eth3
+ description day_hai_nha_mang toi router_nha_mang Gi0/2
  ip address 203.0.113.10 255.255.255.252
  no shutdown
-! Packet Tracer không hỗ trợ prefix-list/route-map trong BGP: chính sách nhà mạng chính/dự phòng
-! được thay bằng tuyến mặc định tĩnh, tuyến tới nhà mạng dự phòng có khoảng cách quản trị 250
-! (floating static) – rút cáp nhà mạng chính thì tuyến dự phòng tự được dùng.
 router bgp 65002
  bgp router-id 10.255.0.6
  neighbor 203.0.113.6 remote-as 65001

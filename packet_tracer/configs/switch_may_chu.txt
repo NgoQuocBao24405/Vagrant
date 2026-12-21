@@ -1,4 +1,4 @@
-! switch_may_chu – Switch LAN máy chủ (2960, VLAN 20)
+! switch_may_chu – Switch LAN máy chủ (VLAN 20)
 ! Cấu hình Cisco IOS cho Packet Tracer (switch 2960-24TT), SINH TỰ ĐỘNG từ network/viqora.yml.
 ! Cách dùng: mở switch trong Packet Tracer > tab CLI > dán toàn bộ nội dung file này.
 enable

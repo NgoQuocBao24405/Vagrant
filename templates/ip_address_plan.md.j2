@@ -21,11 +21,13 @@
 
 ## Dây nối
 
-| Tên dây | Đầu A | Đầu B | Mạng | Vai trò |
-|---|---|---|---|---|
+Lab ContainerLab và mô hình Packet Tracer dùng cùng danh sách dây này; hai cột cuối là tên cổng trên thiết bị Cisco.
+
+| Tên dây | Đầu A (lab) | Đầu B (lab) | Vai trò | Cổng A (Packet Tracer) | Cổng B (Packet Tracer) |
+|---|---|---|---|---|---|
 {% for l in m.links %}
 {% set a = l.a.split(":") %}{% set b = l.b.split(":") %}
-| `{{ l.name }}` | {{ a[0] }} {{ a[1] }} | {{ b[0] }} {{ b[1] }} | {{ l.subnet | default("") }} | {{ l.purpose }} |
+| `{{ l.name }}` | {{ a[0] }} {{ a[1] }} | {{ b[0] }} {{ b[1] }} | {{ l.purpose }} | {{ l.a | cisco_port }} | {{ l.b | cisco_port }} |
 {% endfor %}
 
 ## Router
@@ -46,11 +48,21 @@
 
 ## BGP
 
-| Router | AS | Láng giềng | Chính sách |
-|---|---|---|---|
+| Router | AS | Láng giềng |
+|---|---|---|
 {% for name, r in routers.items() if r.bgp %}
 {% for n in r.bgp.neighbors %}
-| `{{ name }}` | {{ r.bgp.asn }} | {{ n.ip }} AS{{ n.asn }} ({{ n.desc }}) | {% if n.import.local_pref is defined %}nhận: local-pref {{ n.import.local_pref }}; {% endif %}{% if n.export.prepend is defined %}gửi: prepend {{ n.export.prepend }} lần; {% endif %}{% if n.default_originate is defined and n.default_originate %}phát default{% endif %} |
+| `{{ name }}` | {{ r.bgp.asn }} | {{ n.ip }} AS{{ n.asn }} ({{ n.desc }}) |
+{% endfor %}
+{% endfor %}
+
+## Tuyến tĩnh (chọn nhà mạng)
+
+| Router | Đích | Qua | Khoảng cách quản trị | Ghi chú |
+|---|---|---|---|---|
+{% for name, r in routers.items() %}
+{% for s in r.static_routes %}
+| `{{ name }}` | {{ s.prefix }} | {{ s.via }} | {{ s.distance }} | {{ s.desc }} |
 {% endfor %}
 {% endfor %}
 

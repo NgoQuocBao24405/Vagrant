@@ -23,21 +23,21 @@ line vty 0 4
 interface Loopback0
  ip address 10.255.0.3 255.255.255.255
 interface GigabitEthernet0/0
- description day_tru_so_bien toi router_tru_so eth1
+ description day_tru_so_bien toi router_tru_so Gi0/0
  ip address 10.0.0.2 255.255.255.252
  ip ospf cost 10
  no shutdown
 interface GigabitEthernet0/1
- description day_bien_chi_nhanh toi router_chi_nhanh eth2
+ description day_bien_chi_nhanh toi router_chi_nhanh Gi0/1
  ip address 10.0.0.10 255.255.255.252
  ip ospf cost 10
  no shutdown
 interface GigabitEthernet0/2
- description day_bien_nha_mang toi router_nha_mang eth1 (nha mang 1, duong chinh)
+ description day_bien_nha_mang toi router_nha_mang Gi0/0 (nha mang 1, duong chinh)
  ip address 203.0.113.2 255.255.255.252
  no shutdown
 interface GigabitEthernet0/0/0
- description day_bien_nha_mang_2 toi router_nha_mang_2 eth1 (nha mang 2, du phong)
+ description day_bien_nha_mang_2 toi router_nha_mang_2 Gi0/0/0 (nha mang 2, du phong)
  ip address 203.0.113.6 255.255.255.252
  no shutdown
 router ospf 1
@@ -47,9 +47,7 @@ router ospf 1
  network 10.255.0.3 0.0.0.0 area 0
  default-information originate
  exit
-! Packet Tracer không hỗ trợ prefix-list/route-map trong BGP: chính sách nhà mạng chính/dự phòng
-! được thay bằng tuyến mặc định tĩnh, tuyến tới nhà mạng dự phòng có khoảng cách quản trị 250
-! (floating static) – rút cáp nhà mạng chính thì tuyến dự phòng tự được dùng.
+! Hai nhà mạng: tuyến mặc định chính AD 1, tuyến dự phòng AD 250 (floating static) – giống hệt lab FRR.
 ip route 0.0.0.0 0.0.0.0 203.0.113.1
 ip route 0.0.0.0 0.0.0.0 203.0.113.5 250
 router bgp 65001

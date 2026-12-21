@@ -1,4 +1,4 @@
-# Lab "{{ m.company.lab }}" – mạng {{ m.company.name }}: trụ sở (3 VLAN + LAN máy chủ), 2 chi nhánh, 2 nhà mạng.
+# Lab "{{ m.company.lab }}" – mạng {{ m.company.name }}: trụ sở (3 VLAN phòng ban + VLAN máy chủ), 2 chi nhánh, 2 nhà mạng.
 # SINH TỰ ĐỘNG từ network/viqora.yml bằng scripts/generate_configs.py – không sửa tay.
 # Dựng lab trong máy ảo:  cd /vagrant && ./scripts/deploy_network.sh
 # Bảng địa chỉ IP: docs/ip_address_plan.md
@@ -40,10 +40,6 @@ topology:
 {% endfor %}
 
 {% for name, s in m.switches.items() %}
-{% if s.kind == "bridge" %}
-    {{ name }}:
-      kind: bridge            # Linux bridge trên máy ảo, deploy_network.sh tạo trước
-{% else %}
     {{ name }}:
       # {{ s.role }}: Linux bridge bật lọc VLAN chạy trong container
       group: hosts
@@ -62,7 +58,6 @@ topology:
         - ip link set {{ p }} up
 {% endfor %}
         - ip link set br0 up
-{% endif %}
 
 {% endfor %}
 {% for name, h in m.hosts.items() %}

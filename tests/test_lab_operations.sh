@@ -6,7 +6,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 export CLAB_LABDIR_BASE="${CLAB_LABDIR_BASE:-$HOME/clab-runtime}"
-EV=docs/evidence; mkdir -p "$EV"
+EV="${EV:-docs/evidence}"; mkdir -p "$EV"
 TOPO=topology/viqora.clab.yml
 fail=0; summary=()
 log() { echo "$*" | tee -a "$CUR"; }
@@ -28,17 +28,17 @@ run containerlab validate -t "$LEG"; rc=$?
 [ "$rc" -ne 0 ] && r=0 || r=1
 result TC11 $r "bản có extras bị báo lỗi (exit=$rc)"
 
-# ---------- TC12: deploy đủ 15 container + switch_may_chu 3 cổng ----------
-start_tc TC12 "deploy lab viqora: 15 container (6 router, 1 switch, 8 máy) + switch_may_chu 3 cổng"
+# ---------- TC12: deploy đủ 16 container, switch_may_chu 3 cổng ----------
+start_tc TC12 "deploy lab viqora: 16 container (6 router, 2 switch, 8 máy), switch_may_chu 3 cổng"
 containerlab destroy -t "$TOPO" >/dev/null 2>&1 || true
 t0=$(date +%s); run ./scripts/deploy_network.sh; drc=$?; T_DEPLOY_END=$(date +%s)
 log "thoi_gian_deploy=$((T_DEPLOY_END-t0))s"
 run containerlab inspect -t "$TOPO"
 n=$(docker ps --filter label=containerlab=viqora --format '{{.Names}}' | wc -l)
-p=$(bridge link 2>/dev/null | grep -c 'master switch_may_chu')
-run bash -c "bridge link | grep switch_may_chu"
-log "so_container=$n  so_cong_br_srv=$p  deploy_exit=$drc"
-[ "$drc" = 0 ] && [ "$n" = 15 ] && [ "$p" = 3 ]; result TC12 $? "$n container, switch_may_chu $p cổng"
+p=$(docker exec switch_may_chu bridge link | grep -c "master br0")
+run docker exec switch_may_chu bridge vlan show
+log "so_container=$n  so_cong_switch_may_chu=$p  deploy_exit=$drc"
+[ "$drc" = 0 ] && [ "$n" = 16 ] && [ "$p" = 3 ]; result TC12 $? "$n container, switch_may_chu $p cổng"
 
 # ---------- TC13: OSPF hai vùng hội tụ ----------
 start_tc TC13 "OSPF: mỗi router 2 neighbor Full, router_chi_nhanh có route liên vùng tới LAN HQ"
@@ -80,7 +80,7 @@ result TC18 $ok "ssh port, ssh router_tru_so, exec, graph đều phản hồi"
 # ---------- TC19: thay đổi cấu hình qua mã (sửa dữ liệu -> sinh -> triển khai lại) ----------
 start_tc TC19 "sửa mô tả cổng trong network/viqora.yml, sinh cấu hình, triển khai lại: router có mô tả mới"
 cp network/viqora.yml /tmp/viqora.yml.bak
-run sed -i 's/desc: "day_trunk_tru_so toi switch_tru_so eth1 (trunk VLAN 10,11,12)"/desc: "TEST-TC19 trunk VLAN 10,11,12"/' network/viqora.yml
+run sed -i 's/desc: "day_trunk_tru_so toi switch_tru_so eth1 (trunk VLAN 10,11,12,20)"/desc: "TEST-TC19 trunk VLAN 10,11,12,20"/' network/viqora.yml
 run python3 scripts/generate_configs.py
 run git --no-pager diff --stat configs/
 run git --no-pager diff configs/router_tru_so/frr.conf

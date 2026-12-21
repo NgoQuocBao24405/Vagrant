@@ -5,26 +5,12 @@ hostname {{ r.name }}
 no ipv6 forwarding
 service integrated-vtysh-config
 !
-{% for pl in r.prefix_lists %}
-{% for e in pl.entries %}
-ip prefix-list {{ pl.name }} seq {{ loop.index * 10 }} permit {{ e }}
+{% for s in r.static_routes %}
+ip route {{ s.prefix }} {{ s.via }}{{ " " ~ s.distance if s.distance != 1 }}
 {% endfor %}
-{% endfor %}
-{% if r.prefix_lists %}
+{% if r.static_routes %}
 !
 {% endif %}
-{% for rm in r.route_maps %}
-route-map {{ rm.name }} permit 10
- match ip address prefix-list {{ rm.plist }}
-{% if rm.prepend %}
- set as-path prepend {{ rm.prepend }}
-{% endif %}
-{% if rm.local_pref %}
- set local-preference {{ rm.local_pref }}
-{% endif %}
-exit
-!
-{% endfor %}
 {% for i in r.iface_list %}
 interface {{ i.name }}
  description {{ i.desc }}
@@ -50,23 +36,19 @@ exit
 {% if r.bgp %}
 router bgp {{ r.bgp.asn }}
  bgp router-id {{ r.loopback }}
+ no bgp ebgp-requires-policy
 {% for n in r.bgp.neighbors %}
  neighbor {{ n.ip }} remote-as {{ n.asn }}
  neighbor {{ n.ip }} description {{ n.desc }}
 {% endfor %}
+{% if r.bgp.networks %}
  !
  address-family ipv4 unicast
 {% for p in r.bgp.networks %}
   network {{ p }}
 {% endfor %}
-{% for n in r.bgp.neighbors %}
-{% if n.default_originate is defined and n.default_originate %}
-  neighbor {{ n.ip }} default-originate
-{% endif %}
-  neighbor {{ n.ip }} route-map {{ n.rm_in }} in
-  neighbor {{ n.ip }} route-map {{ n.rm_out }} out
-{% endfor %}
  exit-address-family
+{% endif %}
 exit
 !
 {% endif %}

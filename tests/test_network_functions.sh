@@ -25,8 +25,8 @@ docker exec router_chi_nhanh vtysh -c "show ip ospf route" | grep -E '192\.168\.
 docker exec router_chi_nhanh vtysh -c "show ip ospf route" | grep -E '0\.0\.0\.0/0' | grep -q E2 || ok=1
 ket_qua TC13 $ok "router_tru_so 3, router_chi_nhanh 2, router_bien 2, router_chi_nhanh_2 1 lang gieng Full; router_chi_nhanh co N IA 192.168.10/20.0 va N E2 0.0.0.0/0"
 
-# ---------- TC14: eBGP có chính sách ----------
-bat_dau_tc TC14 "eBGP router_bien voi 2 nha mang (AS65000, AS65002): phien Established, trao doi dung tien to theo route-map" ebgp
+# ---------- TC14: eBGP với hai nhà mạng ----------
+bat_dau_tc TC14 "eBGP router_bien voi 2 nha mang (AS65000, AS65002): phien Established, trao doi dung tien to" ebgp
 ok=0
 chay docker exec router_bien vtysh -c "show bgp summary"
 chay docker exec router_bien vtysh -c "show bgp ipv4 unicast"
@@ -38,32 +38,32 @@ nhan_bien=$(docker exec router_bien vtysh -c "show bgp ipv4 unicast json" | jq -
 nhan_isp=$(docker exec router_nha_mang vtysh -c "show bgp ipv4 unicast json" | jq -r '.routes | keys[]' | grep '^192\.168\.' | sort | tr '\n' ' ')
 ghi "router_bien co cac tien to: $nhan_bien"
 ghi "router_nha_mang nhan tu viqora: $nhan_isp"
-for p in 0.0.0.0/0 198.51.100.0/24; do echo "$nhan_bien" | grep -qw "$p" || ok=1; done
+grep -qw "198.51.100.0/24" <<<"$nhan_bien" || ok=1
+# Tuyến mặc định là tuyến tĩnh (floating static), không học qua BGP – giống Packet Tracer
+! grep -qw "0.0.0.0/0" <<<"$nhan_bien" || { ghi "tuyen mac dinh khong duoc hoc qua BGP"; ok=1; }
 [ "$nhan_isp" = "192.168.10.0/24 192.168.11.0/24 192.168.12.0/24 192.168.20.0/24 192.168.30.0/24 192.168.40.0/24 " ] || ok=1
-ket_qua TC14 $ok "Established; router_bien nhan 0.0.0.0/0 + 198.51.100.0/24; router_nha_mang nhan dung 6 mang noi bo"
+ket_qua TC14 $ok "Established; router_bien nhan 198.51.100.0/24, mac dinh dung tuyen tinh; router_nha_mang nhan dung 6 mang noi bo"
 
-# ---------- TC15: eBGP không có chính sách (RFC 8212) ----------
+# ---------- TC15: RFC 8212 – vì sao cấu hình có "no bgp ebgp-requires-policy" ----------
+# FRR mặc định không trao đổi tuyến eBGP khi láng giềng không có route-map. Lab dùng chung thiết kế với Packet Tracer
+# (không route-map) nên tắt quy tắc này. Thí nghiệm: bật lại trên router_nha_mang thì tuyến phải mất, tắt thì có lại.
 if [ "${BO_QUA_TC15:-0}" != 1 ]; then
-  bat_dau_tc TC15 "Go route-map tren router_nha_mang: FRR khong nhan, khong gui tuyen eBGP (Policy)" bgp_khong_chinh_sach
+  bat_dau_tc TC15 "Bat lai ebgp-requires-policy (RFC 8212) tren router_nha_mang: FRR khong nhan, khong gui tuyen eBGP (Policy)" bgp_khong_chinh_sach
   ok=0
-  chay docker exec router_nha_mang vtysh -c "conf t" -c "router bgp 65000" -c "address-family ipv4 unicast" \
-    -c "no neighbor 203.0.113.2 route-map RM_KHACH_VIQORA_IN in" -c "no neighbor 203.0.113.2 route-map RM_KHACH_VIQORA_OUT out" -c "end" \
-    -c "clear bgp 203.0.113.2"
+  chay docker exec router_nha_mang vtysh -c "conf t" -c "router bgp 65000" -c "bgp ebgp-requires-policy" -c "end" -c "clear bgp *"
   cho_den 60 bgp_up router_nha_mang; sleep 5
   chay docker exec router_nha_mang vtysh -c "show bgp summary"
-  docker exec router_nha_mang vtysh -c "show bgp summary" | grep -q '(Policy)' || ok=1
-  # router_bien van co duong qua nha mang 2, nen chi kiem tra: KHONG con duong nao hoc tu nha mang 1 (203.0.113.1)
-  tu_nm1=$(docker exec router_bien vtysh -c "show bgp ipv4 unicast 198.51.100.0/24 json" | jq '[.paths[]? | select(.peer.peerId=="203.0.113.1")] | length')
+  kq=$(docker exec router_nha_mang vtysh -c "show bgp summary"); grep -q "(Policy)" <<<"$kq" || ok=1
+  so_tu_nm1() { docker exec router_bien vtysh -c "show bgp ipv4 unicast 198.51.100.0/24 json" | jq "[.paths[]? | select(.peer.peerId==\"203.0.113.1\")] | length"; }
+  tu_nm1=$(so_tu_nm1)
   ghi "router_bien: so duong toi 198.51.100.0/24 hoc tu nha mang 1 = $tu_nm1 (ky vong 0)"
-  [ "$tu_nm1" = 0 ] || ok=1
-  # Khôi phục chính sách (không lưu cấu hình: configs/ vẫn là nguồn sự thật)
-  chay docker exec router_nha_mang vtysh -c "conf t" -c "router bgp 65000" -c "address-family ipv4 unicast" \
-    -c "neighbor 203.0.113.2 route-map RM_KHACH_VIQORA_IN in" -c "neighbor 203.0.113.2 route-map RM_KHACH_VIQORA_OUT out" -c "end" \
-    -c "clear bgp 203.0.113.2"
-  tu_nm1_lai() { [ "$(docker exec router_bien vtysh -c 'show bgp ipv4 unicast 198.51.100.0/24 json' | jq '[.paths[]? | select(.peer.peerId=="203.0.113.1")] | length')" -ge 1 ]; }
-  cho_den 90 tu_nm1_lai && cho_den 60 co_tuyen router_chi_nhanh 0.0.0.0/0 || ok=1
+  [ "${tu_nm1:-0}" = 0 ] || ok=1
+  # Trả lại như cấu hình sinh ra (configs/ vẫn là nguồn sự thật)
+  chay docker exec router_nha_mang vtysh -c "conf t" -c "router bgp 65000" -c "no bgp ebgp-requires-policy" -c "end" -c "clear bgp *"
+  tu_nm1_lai() { [ "$(so_tu_nm1)" -ge 1 ]; }
+  cho_den 90 tu_nm1_lai && cho_den 60 lab_hoi_tu || ok=1
   chay docker exec router_nha_mang vtysh -c "show bgp summary"
-  ket_qua TC15 $ok "khong route-map -> (Policy), khong trao doi tuyen; khoi phuc route-map -> trao doi lai binh thuong"
+  ket_qua TC15 $ok "bat ebgp-requires-policy -> (Policy), khong trao doi tuyen; tat -> trao doi lai binh thuong"
 fi
 
 # ---------- TC16: ma trận ping 5 máy và traceroute ----------

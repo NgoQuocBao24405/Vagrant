@@ -2,7 +2,7 @@
 
 > Công ty Cổ phần Viqora là tên giả định dùng cho đồ án, không liên quan doanh nghiệp có thật.
 
-`viqora.pkt` là sơ đồ mạng của Viqora dựng trên thiết bị Cisco (Cisco Packet Tracer 9.2). Mọi thiết bị đều có cấu hình CLI thật, không chỉ là hình vẽ. Sơ đồ logic, dải IP, OSPF, BGP và VLAN giống hệt lab ContainerLab (`topology/viqora.clab.yml`). Cả hai cùng được sinh ra từ một nguồn dữ liệu là `network/viqora.yml`.
+`viqora.pkt` là sơ đồ mạng của Viqora dựng trên thiết bị Cisco (Cisco Packet Tracer 9.2). Mọi thiết bị đều có cấu hình CLI thật, không chỉ là hình vẽ. Thiết bị, dây nối, dải IP, VLAN, OSPF, BGP và tuyến tĩnh giống hệt lab ContainerLab (`topology/viqora.clab.yml`). Cấu hình của cả hai được sinh từ một nguồn dữ liệu là `network/viqora.yml`; kiểm thử `TestLabKhopPacketTracer` báo lỗi nếu hai bên lệch nhau.
 
 ## 1. Mở và chạy
 
@@ -55,13 +55,25 @@
 
 ## 4. Ràng buộc thiết kế và cách xử lý
 
-| Ràng buộc | Cách xử lý trong mô hình |
+| Ràng buộc | Cách xử lý (áp dụng cho cả lab lẫn mô hình) |
 |---|---|
-| Router 2911 chỉ có 3 cổng GigabitEthernet trên bo mạch (Gi0/0–Gi0/2). Lab cần 5 cổng ở trụ sở và 4 cổng ở router biên | (1) LAN máy chủ đi chung trunk thành VLAN 20, dùng sub-interface `Gi0/2.20` và switch riêng `switch_may_chu`. (2) Cổng thứ tư dùng module HWIC-1GE-SFP + SFP GLC-LH-SMD ở khe eHWIC 0, tên cổng `GigabitEthernet0/0/0`, nối cáp quang single-mode. Đầu bên kia (chi nhánh 2, nhà mạng 2) cũng gắn module này |
+| Router 2911 chỉ có 3 cổng GigabitEthernet trên bo mạch (Gi0/0–Gi0/2) | LAN máy chủ là VLAN 20 đi chung trunk (`eth3.20` = `Gi0/2.20`), qua `switch_tru_so` xuống `switch_may_chu`. Cổng thứ tư (`eth4` = `Gi0/0/0`) dùng module HWIC-1GE-SFP + SFP GLC-LH-SMD, nối cáp quang single-mode tới chi nhánh 2 và nhà mạng 2 |
+| BGP của Packet Tracer không hỗ trợ `prefix-list`, `route-map`, `neighbor description`, `neighbor default-originate` | Cả hai bên không dùng route-map. Nhà mạng chính là tuyến mặc định tĩnh `0.0.0.0/0 via 203.0.113.1` (AD 1), dự phòng là tuyến nổi `via 203.0.113.5` (AD 250). Mạng 198.51.100.0/24 học qua BGP, đường qua nhà mạng 1 có AS-path ngắn hơn. FRR cần thêm `no bgp ebgp-requires-policy` để trao đổi tuyến khi không có route-map như Cisco |
 | Muốn gắn module phải tắt nguồn router | Đã tắt, gắn module, rồi bật lại. Module được lưu trong file .pkt |
-| BGP của Packet Tracer không hỗ trợ `prefix-list`, `route-map`, `neighbor description`, `neighbor default-originate` | Bộ sinh cấu hình bỏ các lệnh này khi `packet_tracer.bgp_policy: false`. Chọn nhà mạng chính/dự phòng bằng tuyến mặc định tĩnh: `0.0.0.0/0 via 203.0.113.1` (AD 1) và tuyến nổi `via 203.0.113.5` (AD 250). Chiều vào, nhà mạng 1 tự được ưu tiên vì AS-path ngắn hơn (65000 so với 65002 65000) |
-| Packet Tracer không có netem hay iperf | Kiểm thử suy giảm liên kết (TC22) và đo băng thông chỉ chạy trên lab ContainerLab |
-| Liên kết Ethernet giữa router trong PT chạy OSPF kiểu broadcast (DR/BDR) | Lab FRR dùng point-to-point. Kết quả định tuyến giống nhau, chỉ khác trạng thái láng giềng (FULL/BDR so với FULL/-) |
+
+Vì không lọc tuyến BGP, router_bien quảng bá lại cho mỗi nhà mạng cả tuyến học từ nhà mạng kia. Mạng thật cần lọc để công ty không thành đường trung chuyển giữa hai nhà mạng; đây là giới hạn chấp nhận của mô hình.
+
+### Khác biệt còn lại do nền tảng
+
+Thiết kế mạng giống nhau; các điểm dưới đây thuộc về phần mềm mô phỏng:
+
+| Điểm | Lab ContainerLab (FRR) | Packet Tracer (Cisco IOS) |
+|---|---|---|
+| Tên cổng | `eth1`… | `Gi0/0`… (bảng ánh xạ ở `docs/ip_address_plan.md`) |
+| OSPF trên dây giữa hai router | point-to-point (FULL/-) | broadcast mặc định (FULL/DR, FULL/BDR) |
+| Native VLAN của trunk | gói không gắn thẻ bị bỏ (`vlan_default_pvid 0`) | native VLAN 999, không nằm trong danh sách cho phép |
+| Bảo vệ thiết bị (enable secret, SSH v2, banner, portfast/bpduguard, tắt cổng thừa) | SSH bằng khóa; không có cổng thừa | cấu hình đầy đủ |
+| Suy giảm liên kết, đo băng thông (TC22) | có (netem, iperf3) | không có công cụ |
 
 ## 5. Chuẩn vận hành đã cấu hình
 

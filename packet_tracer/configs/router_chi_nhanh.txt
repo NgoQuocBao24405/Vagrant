@@ -23,12 +23,12 @@ line vty 0 4
 interface Loopback0
  ip address 10.255.0.2 255.255.255.255
 interface GigabitEthernet0/0
- description day_tru_so_chi_nhanh toi router_tru_so eth2
+ description day_tru_so_chi_nhanh toi router_tru_so Gi0/1
  ip address 10.0.0.6 255.255.255.252
  ip ospf cost 10
  no shutdown
 interface GigabitEthernet0/1
- description day_bien_chi_nhanh toi router_bien eth2
+ description day_bien_chi_nhanh toi router_bien Gi0/1
  ip address 10.0.0.9 255.255.255.252
  ip ospf cost 10
  no shutdown
