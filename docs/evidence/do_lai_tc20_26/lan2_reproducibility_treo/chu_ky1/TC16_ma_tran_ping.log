@@ -1,0 +1,15 @@
+# TC16 – Ma tran ping giua 8 may (28 cap, 2 chieu) va traceroute theo duong thiet ke
+# thoi diem: 2026-12-22T17:12:28+00:00 | commit: 579bb6f | containerlab: 0.82.0
+OK    may_ke_toan -> may_kinh_doanh (192.168.11.100)
+OK    may_ke_toan -> may_ky_thuat (192.168.12.100)
+OK    may_ke_toan -> may_tinh_chi_nhanh (192.168.30.100)
+LOI   may_ke_toan -> may_tinh_chi_nhanh_2 (192.168.40.100)
+OK    may_ke_toan -> may_chu_web (192.168.20.10)
+OK    may_ke_toan -> may_chu_dns (192.168.20.53)
+LOI   may_ke_toan -> may_ngoai_internet (198.51.100.10)
+OK    may_kinh_doanh -> may_ke_toan (192.168.10.100)
+OK    may_kinh_doanh -> may_ky_thuat (192.168.12.100)
+OK    may_kinh_doanh -> may_tinh_chi_nhanh (192.168.30.100)
+LOI   may_kinh_doanh -> may_tinh_chi_nhanh_2 (192.168.40.100)
+OK    may_kinh_doanh -> may_chu_web (192.168.20.10)
+OK    may_kinh_doanh -> may_chu_dns (192.168.20.53)

@@ -1,0 +1,4 @@
+bo do dung hinh pid=3092 (nguong 1,5 s), bat dau 2026-12-24T14:27:27+00:00
+deploy rc=0 hoi_tu rc=0 sec_tu_dau_deploy=34.580787969
+smoke lan 1 rc=0 giay=14 hop_le=CO  
+Dung bo do luc 2026-12-24T14:48:08+00:00: VM 2 vCPU van dung hinh, kernel bao rcu stall 'timer wakeup didn't happen' -> them idle=poll vao kernel, khoi dong lai VM 4 vCPU

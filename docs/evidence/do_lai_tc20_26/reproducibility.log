@@ -1,0 +1,5 @@
+# TC25 – Tai lap: 3 chu ky go lab -> dung lab -> kiem thu chuc nang
+# thoi diem: 2026-12-22T23:38:35+00:00 | commit: 579bb6f | containerlab: 0.82.0
+
+## Chu ky 1
+  dung-lab + hoi tu OSPF/BGP: 26.6 s (exit 0)

@@ -1,0 +1,20 @@
+# TC01 - host-check.ps1 -Mode vm (chay khong quyen admin)
+Mode: vm
+
+Check                         Status Detail                                      
+-----                         ------ ------                                      
+Windows hypervisor off        FAIL   HypervisorPresent=True                      
+VBS not running               FAIL   VirtualizationBasedSecurityStatus=2         
+VT-x enabled in BIOS          WARN   Cannot be read while a hypervisor is running
+RAM >= 8 GB                   PASS   15.8 GB                                     
+Free disk on D: >= 40 GB      PASS   127.9 GB free                               
+VirtualBox 7.2.x              PASS   7.2.22r175245                               
+Vagrant 2.4.9                 PASS   Vagrant 2.4.9                               
+Git installed                 PASS   git version 2.56.0.windows.3                
+git core.autocrlf is not true PASS   core.autocrlf=input                         
+VAGRANT_HOME set              PASS   VAGRANT_HOME=D:\VagrantHome                 
+
+
+Result: FAIL
+
+exit=1

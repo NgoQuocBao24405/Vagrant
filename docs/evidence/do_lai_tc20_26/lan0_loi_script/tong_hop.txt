@@ -1,0 +1,26 @@
+bo do dung hinh pid=3239 (nguong 1,5 s)
+deploy rc=0 sec=31.014928419 bat_dau=2026-12-22T16:04:31+00:00 ket_thuc=2026-12-22T16:05:02+00:00
+hoi_tu rc=0 sec_tu_dau_deploy=31.840456224 luc=2026-12-22T16:05:03+00:00
+smoke rc=127 sec=.004676890 bat_dau=2026-12-22T16:05:03+00:00 ket_thuc=2026-12-22T16:05:03+00:00
+smoke: lan 1 FAIL -> bang chung lan 1 o lan1_smoke/, chay lai lan 2
+smoke rc=127 sec=.004440455 bat_dau=2026-12-22T16:05:03+00:00 ket_thuc=2026-12-22T16:05:03+00:00
+link_failure rc=127 sec=.004512295 bat_dau=2026-12-22T16:05:03+00:00 ket_thuc=2026-12-22T16:05:03+00:00
+link_failure: lan 1 FAIL -> bang chung lan 1 o lan1_link_failure/, chay lai lan 2
+link_failure rc=127 sec=.004373727 bat_dau=2026-12-22T16:05:03+00:00 ket_thuc=2026-12-22T16:05:03+00:00
+link_degradation rc=127 sec=.004974069 bat_dau=2026-12-22T16:05:03+00:00 ket_thuc=2026-12-22T16:05:03+00:00
+link_degradation: lan 1 FAIL -> bang chung lan 1 o lan1_link_degradation/, chay lai lan 2
+link_degradation rc=127 sec=.005034683 bat_dau=2026-12-22T16:05:03+00:00 ket_thuc=2026-12-22T16:05:03+00:00
+reproducibility rc=127 sec=.004779441 bat_dau=2026-12-22T16:05:03+00:00 ket_thuc=2026-12-22T16:05:03+00:00
+reproducibility: lan 1 FAIL -> bang chung lan 1 o lan1_reproducibility/, chay lai lan 2
+reproducibility rc=127 sec=.004465958 bat_dau=2026-12-22T16:05:03+00:00 ket_thuc=2026-12-22T16:05:03+00:00
+export_offline rc=127 sec=.006064637 bat_dau=2026-12-22T16:05:03+00:00 ket_thuc=2026-12-22T16:05:04+00:00
+export_offline: lan 1 FAIL -> bang chung lan 1 o lan1_export_offline/, chay lai lan 2
+export_offline rc=127 sec=.004967551 bat_dau=2026-12-22T16:05:04+00:00 ket_thuc=2026-12-22T16:05:04+00:00
+offline_deploy rc=127 sec=.004994020 bat_dau=2026-12-22T16:05:04+00:00 ket_thuc=2026-12-22T16:05:04+00:00
+offline_deploy: lan 1 FAIL -> bang chung lan 1 o lan1_offline_deploy/, chay lai lan 2
+offline_deploy rc=127 sec=.004879676 bat_dau=2026-12-22T16:05:04+00:00 ket_thuc=2026-12-22T16:05:04+00:00
+hoi_tu_sau_offline rc=0 luc=2026-12-22T16:05:04+00:00
+smoke_cuoi rc=127 sec=.005282207 bat_dau=2026-12-22T16:05:04+00:00 ket_thuc=2026-12-22T16:05:04+00:00
+smoke_cuoi: lan 1 FAIL -> bang chung lan 1 o lan1_smoke_cuoi/, chay lai lan 2
+smoke_cuoi rc=127 sec=.004577619 bat_dau=2026-12-22T16:05:04+00:00 ket_thuc=2026-12-22T16:05:04+00:00
+--- dung hinh:

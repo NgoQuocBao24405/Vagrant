@@ -1,0 +1,4 @@
+bo do dung hinh pid=3299 (nguong 1,5 s), bat dau 2026-12-24T13:58:49+00:00
+deploy rc=0 hoi_tu rc=0 sec_tu_dau_deploy=29.178266094
+smoke lan 1 rc=0 giay=14 hop_le=CO  
+Dung bo do luc 2026-12-24T14:26:37+00:00: may ao dung hinh 4 lan trong 26 phut (tong ~18 phut), link_failure lan 1 chua chay xong -> khoi dong lai VM voi 2 vCPU

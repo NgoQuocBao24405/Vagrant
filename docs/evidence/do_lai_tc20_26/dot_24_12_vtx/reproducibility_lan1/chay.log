@@ -1,0 +1,74 @@
+# TC25 – Tai lap: 3 chu ky go lab -> dung lab -> kiem thu chuc nang
+# thoi diem: 2026-12-24T17:59:25+00:00 | commit: 579bb6f | containerlab: 0.82.0
+
+## Chu ky 1
+  dung-lab + hoi tu OSPF/BGP: 27.1 s (exit 0)
+=> TC17: PASS – web.viqora.lab = 192.168.20.10; HTTP 200; ten la -> NXDOMAIN
+# Tong ket kiem thu chuc nang (2026-12-24T18:06:21+00:00, commit 579bb6f)
+PASS  TC13  router_tru_so 3, router_chi_nhanh 2, router_bien 2, router_chi_nhanh_2 1 lang gieng Full; router_chi_nhanh co N IA 192.168.10/20.0 va N E2 0.0.0.0/0
+PASS  TC14  Established; router_bien nhan 198.51.100.0/24, mac dinh dung tuyen tinh; router_nha_mang nhan dung 6 mang noi bo
+FAIL  TC16  ping 52/56 chieu; traceroute chi nhanh -> web qua router_tru_so, -> Internet qua router_bien
+PASS  TC17  web.viqora.lab = 192.168.20.10; HTTP 200; ten la -> NXDOMAIN
+----
+1 muc FAIL
+
+## Chu ky 2
+  dung-lab + hoi tu OSPF/BGP: 27.6 s (exit 0)
+=> TC17: PASS – web.viqora.lab = 192.168.20.10; HTTP 200; ten la -> NXDOMAIN
+# Tong ket kiem thu chuc nang (2026-12-24T18:47:35+00:00, commit 579bb6f)
+PASS  TC13  router_tru_so 3, router_chi_nhanh 2, router_bien 2, router_chi_nhanh_2 1 lang gieng Full; router_chi_nhanh co N IA 192.168.10/20.0 va N E2 0.0.0.0/0
+PASS  TC14  Established; router_bien nhan 198.51.100.0/24, mac dinh dung tuyen tinh; router_nha_mang nhan dung 6 mang noi bo
+FAIL  TC16  ping 53/56 chieu; traceroute chi nhanh -> web qua router_tru_so, -> Internet qua router_bien
+PASS  TC17  web.viqora.lab = 192.168.20.10; HTTP 200; ten la -> NXDOMAIN
+----
+1 muc FAIL
+
+## Chu ky 3
+  dung-lab + hoi tu OSPF/BGP: 23.1 s (exit 0)
+=> TC17: PASS – web.viqora.lab = 192.168.20.10; HTTP 200; ten la -> NXDOMAIN
+# Tong ket kiem thu chuc nang (2026-12-24T18:50:03+00:00, commit 579bb6f)
+PASS  TC13  router_tru_so 3, router_chi_nhanh 2, router_bien 2, router_chi_nhanh_2 1 lang gieng Full; router_chi_nhanh co N IA 192.168.10/20.0 va N E2 0.0.0.0/0
+PASS  TC14  Established; router_bien nhan 198.51.100.0/24, mac dinh dung tuyen tinh; router_nha_mang nhan dung 6 mang noi bo
+PASS  TC16  ping 56/56 chieu; traceroute chi nhanh -> web qua router_tru_so, -> Internet qua router_bien
+PASS  TC17  web.viqora.lab = 192.168.20.10; HTTP 200; ten la -> NXDOMAIN
+----
+TAT CA PASS
+=> TC25: FAIL – 1/3 chu ky dat 100%; thoi gian dung lab den hoi tu <= 180 s (NFR02, NFR04)
+# TC26 – Tai nguyen: RAM/CPU cac container lab va may ao
+# thoi diem: 2026-12-24T18:50:03+00:00 | commit: 579bb6f | containerlab: 0.82.0
+
+$ docker stats --no-stream --format table {{.Name}}\t{{.MemUsage}}\t{{.CPUPerc}}
+NAME                    MEM USAGE / LIMIT     CPU %
+may_ky_thuat            8.145MiB / 5.784GiB   0.00%
+may_ke_toan             8.816MiB / 5.784GiB   0.00%
+switch_tru_so           8.18MiB / 5.784GiB    0.00%
+may_tinh_chi_nhanh      8.211MiB / 5.784GiB   0.00%
+may_tinh_chi_nhanh_2    8.133MiB / 5.784GiB   0.00%
+router_nha_mang         24.71MiB / 5.784GiB   0.05%
+router_tru_so           20.07MiB / 5.784GiB   0.05%
+router_chi_nhanh_2      19.68MiB / 5.784GiB   0.06%
+may_ngoai_internet      8.805MiB / 5.784GiB   0.00%
+router_chi_nhanh        19.73MiB / 5.784GiB   0.03%
+may_chu_web             5.082MiB / 5.784GiB   0.00%
+switch_may_chu          8.18MiB / 5.784GiB    0.00%
+may_kinh_doanh          8.137MiB / 5.784GiB   0.00%
+router_bien             28.66MiB / 5.784GiB   0.02%
+router_nha_mang_2       24.47MiB / 5.784GiB   0.06%
+may_chu_dns             9.434MiB / 5.784GiB   0.00%
+edgeshark-edgeshark-1   18.08MiB / 5.784GiB   0.00%
+edgeshark-gostwire-1    34.08MiB / 5.784GiB   0.00%
+Tong RAM cac container lab: 218 MiB
+
+$ free -m
+               total        used        free      shared  buff/cache   available
+Mem:            5923         892        3272           2        2051        5030
+Swap:           2971           0        2971
+
+$ nproc
+4
+=> TC26: PASS – tong RAM container lab 218 MiB (chi tieu <= 3072 MiB, NFR03)
+# Tong ket tai lap va tai nguyen (2026-12-24T18:50:28+00:00, commit 579bb6f)
+FAIL  TC25  1/3 chu ky dat 100%; thoi gian dung lab den hoi tu <= 180 s (NFR02, NFR04)
+PASS  TC26  tong RAM container lab 218 MiB (chi tieu <= 3072 MiB, NFR03)
+----
+1 muc FAIL

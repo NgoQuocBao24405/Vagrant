@@ -1,0 +1,44 @@
+# TC22 – Suy giam lien ket day_bien_nha_mang bang netem: tre, jitter, mat goi, gioi han bang thong
+# thoi diem: 2026-12-24T17:51:05+00:00 | commit: 579bb6f | containerlab: 0.82.0
+Nen:        RTT tb 0.077 ms, mat 0%, thong luong 10051.57 Mbit/s
+
+$ containerlab tools netem set -n router_bien -i eth3 --delay 50ms --jitter 10ms --loss 5
+[1m╭[0m[1m───────────[0m[1m┬[0m[1m───────[0m[1m┬[0m[1m────────[0m[1m┬[0m[1m─────────────[0m[1m┬[0m[1m─────────────[0m[1m┬[0m[1m────────────[0m[1m╮[0m
+[1m│[0m[1m Interface [0m[1m│[0m[1m Delay [0m[1m│[0m[1m Jitter [0m[1m│[0m[1m Packet Loss [0m[1m│[0m[1m Rate (Kbit) [0m[1m│[0m[1m Corruption [0m[1m│[0m
+[1m├[0m[1m───────────[0m[1m┼[0m[1m───────[0m[1m┼[0m[1m────────[0m[1m┼[0m[1m─────────────[0m[1m┼[0m[1m─────────────[0m[1m┼[0m[1m────────────[0m[1m┤[0m
+│ eth3      │ 50ms  │ 10ms   │ 5.00%       │ 0           │ 0.00%      │
+╰───────────┴───────┴────────┴─────────────┴─────────────┴────────────╯
+
+$ containerlab tools netem show -n router_bien
+[1m╭[0m[1m───────────[0m[1m┬[0m[1m───────[0m[1m┬[0m[1m────────[0m[1m┬[0m[1m─────────────[0m[1m┬[0m[1m─────────────[0m[1m┬[0m[1m────────────[0m[1m╮[0m
+[1m│[0m[1m Interface [0m[1m│[0m[1m Delay [0m[1m│[0m[1m Jitter [0m[1m│[0m[1m Packet Loss [0m[1m│[0m[1m Rate (Kbit) [0m[1m│[0m[1m Corruption [0m[1m│[0m
+[1m├[0m[1m───────────[0m[1m┼[0m[1m───────[0m[1m┼[0m[1m────────[0m[1m┼[0m[1m─────────────[0m[1m┼[0m[1m─────────────[0m[1m┼[0m[1m────────────[0m[1m┤[0m
+│ lo        │ N/A   │ N/A    │ N/A         │ N/A         │ N/A        │
+│ eth0      │ N/A   │ N/A    │ N/A         │ N/A         │ N/A        │
+│ eth1      │ N/A   │ N/A    │ N/A         │ N/A         │ N/A        │
+│ eth2      │ N/A   │ N/A    │ N/A         │ N/A         │ N/A        │
+│ eth3      │ 50ms  │ 10ms   │ 5.00%       │ 0           │ 0.00%      │
+│ eth4      │ N/A   │ N/A    │ N/A         │ N/A         │ N/A        │
+╰───────────┴───────┴────────┴─────────────┴─────────────┴────────────╯
+Suy giam:   RTT tb 52.542 ms, mat 5%
+
+$ containerlab tools netem set -n router_bien -i eth3 --rate 1000
+[1m╭[0m[1m───────────[0m[1m┬[0m[1m───────[0m[1m┬[0m[1m────────[0m[1m┬[0m[1m─────────────[0m[1m┬[0m[1m─────────────[0m[1m┬[0m[1m────────────[0m[1m╮[0m
+[1m│[0m[1m Interface [0m[1m│[0m[1m Delay [0m[1m│[0m[1m Jitter [0m[1m│[0m[1m Packet Loss [0m[1m│[0m[1m Rate (Kbit) [0m[1m│[0m[1m Corruption [0m[1m│[0m
+[1m├[0m[1m───────────[0m[1m┼[0m[1m───────[0m[1m┼[0m[1m────────[0m[1m┼[0m[1m─────────────[0m[1m┼[0m[1m─────────────[0m[1m┼[0m[1m────────────[0m[1m┤[0m
+│ eth3      │ 0s    │ 0s     │ 0.00%       │ 1000        │ 0.00%      │
+╰───────────┴───────┴────────┴─────────────┴─────────────┴────────────╯
+Gioi han 1000 kbit/s: thong luong 0 Mbit/s
+
+$ containerlab tools netem set -n router_bien -i eth3
+[1m╭[0m[1m───────────[0m[1m┬[0m[1m───────[0m[1m┬[0m[1m────────[0m[1m┬[0m[1m─────────────[0m[1m┬[0m[1m─────────────[0m[1m┬[0m[1m────────────[0m[1m╮[0m
+[1m│[0m[1m Interface [0m[1m│[0m[1m Delay [0m[1m│[0m[1m Jitter [0m[1m│[0m[1m Packet Loss [0m[1m│[0m[1m Rate (Kbit) [0m[1m│[0m[1m Corruption [0m[1m│[0m
+[1m├[0m[1m───────────[0m[1m┼[0m[1m───────[0m[1m┼[0m[1m────────[0m[1m┼[0m[1m─────────────[0m[1m┼[0m[1m─────────────[0m[1m┼[0m[1m────────────[0m[1m┤[0m
+│ eth3      │ 0s    │ 0s     │ 0.00%       │ 0           │ 0.00%      │
+╰───────────┴───────┴────────┴─────────────┴─────────────┴────────────╯
+Sau khi go: RTT tb 0.070 ms, mat 74%
+=> TC22: FAIL – RTT tang ~50 ms (0.077 -> 52.542); mat goi 5% (~5%); thong luong 10051.57 -> 0 Mbit/s
+# Tong ket suy giam lien ket (2026-12-24T17:57:51+00:00, commit 579bb6f)
+FAIL  TC22  RTT tang ~50 ms (0.077 -> 52.542); mat goi 5% (~5%); thong luong 10051.57 -> 0 Mbit/s
+----
+1 muc FAIL

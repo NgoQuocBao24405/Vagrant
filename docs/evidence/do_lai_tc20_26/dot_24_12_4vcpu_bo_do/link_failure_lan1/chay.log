@@ -1,0 +1,79 @@
+# TC20 – Rut day day_tru_so_chi_nhanh (ip link set eth1 down tren router_chi_nhanh), ping moi 0,2 s
+# thoi diem: 2026-12-24T13:59:35+00:00 | commit: 579bb6f | containerlab: 0.82.0
+
+## Lan 1
+  [t=4s] gay su co: docker exec router_chi_nhanh ip link set eth1 down
+  duong di trong luc su co: 192.168.30.1 10.0.0.10 10.0.0.1 192.168.20.10 
+  [t=14s] go su co: docker exec router_chi_nhanh ip link set eth1 up
+121 packets transmitted, 121 received, 0% packet loss, time 24990ms
+rtt min/avg/max/mdev = 0.064/0.101/0.298/0.041 ms
+  => gian doan dai nhat lan 1: 0.0 s
+
+## Lan 2
+  [t=4s] gay su co: docker exec router_chi_nhanh ip link set eth1 down
+  duong di trong luc su co: 192.168.30.1 10.0.0.10 10.0.0.1 192.168.20.10 
+  [t=14s] go su co: docker exec router_chi_nhanh ip link set eth1 up
+120 packets transmitted, 120 received, 0% packet loss, time 24841ms
+rtt min/avg/max/mdev = 0.056/0.086/0.273/0.020 ms
+  => gian doan dai nhat lan 2: 0.0 s
+
+## Lan 3
+  [t=4s] gay su co: docker exec router_chi_nhanh ip link set eth1 down
+  duong di trong luc su co: 192.168.30.1 10.0.0.10 10.0.0.1 192.168.20.10 
+  [t=14s] go su co: docker exec router_chi_nhanh ip link set eth1 up
+121 packets transmitted, 121 received, 0% packet loss, time 24986ms
+rtt min/avg/max/mdev = 0.061/0.093/0.210/0.021 ms
+  => gian doan dai nhat lan 3: 0.0 s
+=> TC20: PASS – gian doan khi rut day <= 2 s (NFR06) trong ca 3 lan
+# TC21 – Loi im lang tren day_tru_so_chi_nhanh (netem loss 100% hai dau): timer mac dinh va timer tinh chinh
+# thoi diem: 2026-12-24T14:01:02+00:00 | commit: 579bb6f | containerlab: 0.82.0
+
+### Che do timer: mac_dinh
+% Configuration applied with notes:
+No changes found to be committed!
+% Configuration applied with notes:
+No changes found to be committed!
+  Timer intervals configured, Hello 10s, Dead 40s, Wait 40s, Retransmit 5
+
+## mac_dinh – lan 1
+  [t=4s] gay su co: containerlab tools netem set -n router_chi_nhanh -i eth1 --loss 100 >/dev/null && containerlab tools netem set -n router_tru_so -i eth2 --loss 100 >/dev/null
+  duong di trong luc su co: 192.168.30.1 * * * * * * * * * * * * * * * * * * * * * * * * * * * * * 
+  [t=60s] go su co: containerlab tools netem set -n router_chi_nhanh -i eth1 >/dev/null && containerlab tools netem set -n router_tru_so -i eth2 >/dev/null
+159 packets transmitted, 20 received, +5 errors, 87.4214% packet loss, time 32960ms
+rtt min/avg/max/mdev = 0.060/0.105/0.304/0.060 ms, pipe 15
+  => gian doan dai nhat (mac_dinh) lan 1: 24.8 s
+
+## mac_dinh – lan 2
+  [t=4s] gay su co: containerlab tools netem set -n router_chi_nhanh -i eth1 --loss 100 >/dev/null && containerlab tools netem set -n router_tru_so -i eth2 --loss 100 >/dev/null
+  duong di trong luc su co: 192.168.30.1 * * * * * * * * * * * * * * * * * * * * * * * * * * * * * 
+  [t=60s] go su co: containerlab tools netem set -n router_chi_nhanh -i eth1 >/dev/null && containerlab tools netem set -n router_tru_so -i eth2 >/dev/null
+341 packets transmitted, 190 received, 44.2815% packet loss, time 71416ms
+rtt min/avg/max/mdev = 0.063/0.099/0.283/0.028 ms
+  => gian doan dai nhat (mac_dinh) lan 2: 30.2 s
+
+## mac_dinh – lan 3
+  [t=4s] gay su co: containerlab tools netem set -n router_chi_nhanh -i eth1 --loss 100 >/dev/null && containerlab tools netem set -n router_tru_so -i eth2 --loss 100 >/dev/null
+  duong di trong luc su co: 192.168.30.1 * * * * * * * * * * * * * * * * * * * * * * * 192.168.30.1 
+  [t=60s] go su co: containerlab tools netem set -n router_chi_nhanh -i eth1 >/dev/null && containerlab tools netem set -n router_tru_so -i eth2 >/dev/null
+106 packets transmitted, 20 received, +5 errors, 81.1321% packet loss, time 21966ms
+rtt min/avg/max/mdev = 0.076/0.109/0.303/0.056 ms, pipe 15
+  => gian doan dai nhat (mac_dinh) lan 3: 14.2 s
+
+### Che do timer: tinh_chinh
+% Configuration applied with notes:
+No changes found to be committed!
+% Configuration applied with notes:
+No changes found to be committed!
+  Timer intervals configured, Hello 1s, Dead 4s, Wait 4s, Retransmit 5
+
+## tinh_chinh – lan 1
+  [t=4s] gay su co: containerlab tools netem set -n router_chi_nhanh -i eth1 --loss 100 >/dev/null && containerlab tools netem set -n router_tru_so -i eth2 --loss 100 >/dev/null
+  duong di trong luc su co: 192.168.30.1 * * 192.168.20.10 
+  [t=15s] go su co: containerlab tools netem set -n router_chi_nhanh -i eth1 >/dev/null && containerlab tools netem set -n router_tru_so -i eth2 >/dev/null
+119 packets transmitted, 100 received, 15.9664% packet loss, time 24799ms
+rtt min/avg/max/mdev = 0.060/0.090/0.251/0.023 ms
+  => gian doan dai nhat (tinh_chinh) lan 1: 3.8 s
+
+## tinh_chinh – lan 2
+  [t=4s] gay su co: containerlab tools netem set -n router_chi_nhanh -i eth1 --loss 100 >/dev/null && containerlab tools netem set -n router_tru_so -i eth2 --loss 100 >/dev/null
+  duong di trong luc su co: 192.168.30.1 

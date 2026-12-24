@@ -1,0 +1,1 @@
+﻿vagrant_up_lanh_s=51.2

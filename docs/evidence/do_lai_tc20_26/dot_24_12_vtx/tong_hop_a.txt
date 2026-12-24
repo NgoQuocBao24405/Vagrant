@@ -1,0 +1,5 @@
+nhom a: bo do dung hinh pid=4326 (nguong 1,5 s), bat dau 2026-12-24T16:13:55+00:00
+deploy rc=0 hoi_tu rc=0 giay_tu_dau_deploy=27.393128031
+smoke lan 1 rc=4 giay=788 hop_le=KHONG 2026-12-24T16:21:17+00:00 VM dung 406.8 s 2026-12-24T16:27:14+00:00 VM dung 357.0 s 
+smoke lan 2 rc=0 giay=14 hop_le=CO  
+link_failure lan 1 rc=0 giay=548 hop_le=KHONG 2026-12-24T16:32:04+00:00 VM dung 33.9 s 

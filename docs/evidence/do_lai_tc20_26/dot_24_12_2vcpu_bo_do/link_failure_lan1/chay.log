@@ -1,0 +1,26 @@
+# TC20 – Rut day day_tru_so_chi_nhanh (ip link set eth1 down tren router_chi_nhanh), ping moi 0,2 s
+# thoi diem: 2026-12-24T14:28:17+00:00 | commit: 579bb6f | containerlab: 0.82.0
+
+## Lan 1
+  [t=4s] gay su co: docker exec router_chi_nhanh ip link set eth1 down
+  duong di trong luc su co: 192.168.30.1 10.0.0.10 10.0.0.1 192.168.20.10 
+  [t=14s] go su co: docker exec router_chi_nhanh ip link set eth1 up
+121 packets transmitted, 121 received, 0% packet loss, time 24948ms
+rtt min/avg/max/mdev = 0.055/0.096/0.421/0.054 ms
+  => gian doan dai nhat lan 1: 0.0 s
+
+## Lan 2
+  [t=4s] gay su co: docker exec router_chi_nhanh ip link set eth1 down
+  duong di trong luc su co: 192.168.30.1 10.0.0.10 10.0.0.1 192.168.20.10 
+  [t=14s] go su co: docker exec router_chi_nhanh ip link set eth1 up
+121 packets transmitted, 121 received, 0% packet loss, time 24950ms
+rtt min/avg/max/mdev = 0.053/0.091/0.248/0.034 ms
+  => gian doan dai nhat lan 2: 0.0 s
+
+## Lan 3
+  [t=4s] gay su co: docker exec router_chi_nhanh ip link set eth1 down
+  duong di trong luc su co: 192.168.30.1 
+  [t=14s] go su co: docker exec router_chi_nhanh ip link set eth1 up
+1 packets transmitted, 0 received, +1 errors, 100% packet loss, time 0ms
+
+  => gian doan dai nhat lan 3: NA s

@@ -1,0 +1,31 @@
+b: buoc=link_degradation reproducibility isp_redundancy smoke_cuoi; bo do dung hinh pid=25210 (nguong 1,5 s), bat dau 2026-12-24T17:28:43+00:00
+deploy rc=0 hoi_tu rc=0 giay_tu_dau_deploy=28.033850058
+-- buoc link_degradation 2026-12-24T17:29:11+00:00
+link_degradation lan 1 rc=1 giay=1311 hop_le=KHONG 2026-12-24T17:50:41+00:00 VM dung 1224.9 s 
+link_degradation lan 2 rc=1 giay=407 hop_le=KHONG 2026-12-24T17:52:53+00:00 VM dung 44.9 s 2026-12-24T17:57:29+00:00 VM dung 248.0 s 
+link_degradation lan 3 rc=0 giay=92 hop_le=CO  
+-- buoc reproducibility 2026-12-24T17:59:25+00:00
+reproducibility lan 1 rc=1 giay=3063 hop_le=KHONG 2026-12-24T18:01:35+00:00 VM dung 4.1 s 2026-12-24T18:05:51+00:00 VM dung 255.9 s 2026-12-24T18:06:52+00:00 VM dung 29.8 s 2026-12-24T18:14:55+00:00 VM dung 450.2 s 2026-12-24T18:45:36+00:00 VM dung 1840.9 s 
+reproducibility lan 2 rc=1 giay=1708 hop_le=KHONG 2026-12-24T18:50:56+00:00 VM dung 2.4 s 2026-12-24T18:59:44+00:00 VM dung 371.7 s 2026-12-24T19:07:05+00:00 VM dung 437.8 s 2026-12-24T19:14:08+00:00 VM dung 423.4 s 
+reproducibility lan 3 rc=1 giay=677 hop_le=KHONG 2026-12-24T19:23:11+00:00 VM dung 202.6 s 2026-12-24T19:27:01+00:00 VM dung 1.6 s 
+reproducibility: het 3 lan, khong co lan hop le -> KHONG DO DUOC
+-- buoc isp_redundancy 2026-12-24T19:30:14+00:00
+isp_redundancy lan 1 rc=0 giay=65 hop_le=CO  
+-- buoc smoke_cuoi 2026-12-24T19:31:21+00:00
+smoke_cuoi lan 1 rc=0 giay=14 hop_le=CO  
+--- dung hinh (toan bo b):
+2026-12-24T17:50:41+00:00 VM dung 1224.9 s
+2026-12-24T17:52:53+00:00 VM dung 44.9 s
+2026-12-24T17:57:29+00:00 VM dung 248.0 s
+2026-12-24T18:01:35+00:00 VM dung 4.1 s
+2026-12-24T18:05:51+00:00 VM dung 255.9 s
+2026-12-24T18:06:52+00:00 VM dung 29.8 s
+2026-12-24T18:14:55+00:00 VM dung 450.2 s
+2026-12-24T18:45:36+00:00 VM dung 1840.9 s
+2026-12-24T18:50:56+00:00 VM dung 2.4 s
+2026-12-24T18:59:44+00:00 VM dung 371.7 s
+2026-12-24T19:07:05+00:00 VM dung 437.8 s
+2026-12-24T19:14:08+00:00 VM dung 423.4 s
+2026-12-24T19:23:11+00:00 VM dung 202.6 s
+2026-12-24T19:27:01+00:00 VM dung 1.6 s
+xong 2026-12-24T19:31:35+00:00

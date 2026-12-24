@@ -1,0 +1,46 @@
+# TC22 – Suy giam lien ket day_bien_nha_mang bang netem: tre, jitter, mat goi, gioi han bang thong
+# thoi diem: 2026-12-22T16:18:45+00:00 | commit: 579bb6f | containerlab: 0.82.0
+100 packets transmitted, 100 received, 0% packet loss, time 20607ms
+rtt min/avg/max/mdev = 0.049/0.068/0.266/0.024 ms
+Nen:        RTT tb 0.068 ms, mat 0%, thong luong 10745.73 Mbit/s
+
+$ containerlab tools netem set -n router_bien -i eth3 --delay 50ms --jitter 10ms --loss 5
+[1m╭[0m[1m───────────[0m[1m┬[0m[1m───────[0m[1m┬[0m[1m────────[0m[1m┬[0m[1m─────────────[0m[1m┬[0m[1m─────────────[0m[1m┬[0m[1m────────────[0m[1m╮[0m
+[1m│[0m[1m Interface [0m[1m│[0m[1m Delay [0m[1m│[0m[1m Jitter [0m[1m│[0m[1m Packet Loss [0m[1m│[0m[1m Rate (Kbit) [0m[1m│[0m[1m Corruption [0m[1m│[0m
+[1m├[0m[1m───────────[0m[1m┼[0m[1m───────[0m[1m┼[0m[1m────────[0m[1m┼[0m[1m─────────────[0m[1m┼[0m[1m─────────────[0m[1m┼[0m[1m────────────[0m[1m┤[0m
+│ eth3      │ 50ms  │ 10ms   │ 5.00%       │ 0           │ 0.00%      │
+╰───────────┴───────┴────────┴─────────────┴─────────────┴────────────╯
+
+$ containerlab tools netem show -n router_bien
+[1m╭[0m[1m───────────[0m[1m┬[0m[1m───────[0m[1m┬[0m[1m────────[0m[1m┬[0m[1m─────────────[0m[1m┬[0m[1m─────────────[0m[1m┬[0m[1m────────────[0m[1m╮[0m
+[1m│[0m[1m Interface [0m[1m│[0m[1m Delay [0m[1m│[0m[1m Jitter [0m[1m│[0m[1m Packet Loss [0m[1m│[0m[1m Rate (Kbit) [0m[1m│[0m[1m Corruption [0m[1m│[0m
+[1m├[0m[1m───────────[0m[1m┼[0m[1m───────[0m[1m┼[0m[1m────────[0m[1m┼[0m[1m─────────────[0m[1m┼[0m[1m─────────────[0m[1m┼[0m[1m────────────[0m[1m┤[0m
+│ lo        │ N/A   │ N/A    │ N/A         │ N/A         │ N/A        │
+│ eth0      │ N/A   │ N/A    │ N/A         │ N/A         │ N/A        │
+│ eth1      │ N/A   │ N/A    │ N/A         │ N/A         │ N/A        │
+│ eth2      │ N/A   │ N/A    │ N/A         │ N/A         │ N/A        │
+│ eth3      │ 50ms  │ 10ms   │ 5.00%       │ 0           │ 0.00%      │
+│ eth4      │ N/A   │ N/A    │ N/A         │ N/A         │ N/A        │
+╰───────────┴───────┴────────┴─────────────┴─────────────┴────────────╯
+100 packets transmitted, 95 received, 5% packet loss, time 20167ms
+rtt min/avg/max/mdev = 42.264/53.494/63.813/5.530 ms
+Suy giam:   RTT tb 53.494 ms, mat 5%
+
+$ containerlab tools netem set -n router_bien -i eth3 --rate 1000
+[1m╭[0m[1m───────────[0m[1m┬[0m[1m───────[0m[1m┬[0m[1m────────[0m[1m┬[0m[1m─────────────[0m[1m┬[0m[1m─────────────[0m[1m┬[0m[1m────────────[0m[1m╮[0m
+[1m│[0m[1m Interface [0m[1m│[0m[1m Delay [0m[1m│[0m[1m Jitter [0m[1m│[0m[1m Packet Loss [0m[1m│[0m[1m Rate (Kbit) [0m[1m│[0m[1m Corruption [0m[1m│[0m
+[1m├[0m[1m───────────[0m[1m┼[0m[1m───────[0m[1m┼[0m[1m────────[0m[1m┼[0m[1m─────────────[0m[1m┼[0m[1m─────────────[0m[1m┼[0m[1m────────────[0m[1m┤[0m
+│ eth3      │ 0s    │ 0s     │ 0.00%       │ 1000        │ 0.00%      │
+╰───────────┴───────┴────────┴─────────────┴─────────────┴────────────╯
+Gioi han 1000 kbit/s: thong luong 0 Mbit/s
+
+$ containerlab tools netem set -n router_bien -i eth3
+[1m╭[0m[1m───────────[0m[1m┬[0m[1m───────[0m[1m┬[0m[1m────────[0m[1m┬[0m[1m─────────────[0m[1m┬[0m[1m─────────────[0m[1m┬[0m[1m────────────[0m[1m╮[0m
+[1m│[0m[1m Interface [0m[1m│[0m[1m Delay [0m[1m│[0m[1m Jitter [0m[1m│[0m[1m Packet Loss [0m[1m│[0m[1m Rate (Kbit) [0m[1m│[0m[1m Corruption [0m[1m│[0m
+[1m├[0m[1m───────────[0m[1m┼[0m[1m───────[0m[1m┼[0m[1m────────[0m[1m┼[0m[1m─────────────[0m[1m┼[0m[1m─────────────[0m[1m┼[0m[1m────────────[0m[1m┤[0m
+│ eth3      │ 0s    │ 0s     │ 0.00%       │ 0           │ 0.00%      │
+╰───────────┴───────┴────────┴─────────────┴─────────────┴────────────╯
+100 packets transmitted, 98 received, +1 errors, 2% packet loss, time 20913ms
+rtt min/avg/max/mdev = 0.047/0.070/0.213/0.018 ms
+Sau khi go: RTT tb 0.070 ms, mat 2%
+=> TC22: FAIL – RTT tang ~50 ms (0.068 -> 53.494); mat goi 5% (~5%); thong luong 10745.73 -> 0 Mbit/s

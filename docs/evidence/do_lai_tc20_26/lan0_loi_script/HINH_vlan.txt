@@ -1,0 +1,12 @@
+# VLAN switch_tru_so (2026-12-22T16:06:10+00:00)
+$ docker exec switch_tru_so bridge vlan show
+port              vlan-id  
+eth1              10
+                  11
+                  12
+                  20
+eth2              10 PVID Egress Untagged
+eth3              11 PVID Egress Untagged
+eth4              12 PVID Egress Untagged
+eth5              20
+

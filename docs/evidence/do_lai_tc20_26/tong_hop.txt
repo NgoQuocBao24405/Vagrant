@@ -1,0 +1,13 @@
+bo do dung hinh pid=9689 (nguong 1,5 s)
+deploy rc=0 sec=29.535856627 bat_dau=2026-12-22T16:07:14+00:00 ket_thuc=2026-12-22T16:07:44+00:00
+hoi_tu rc=0 sec_tu_dau_deploy=30.319704582 luc=2026-12-22T16:07:44+00:00
+smoke rc=0 sec=13.489902281 bat_dau=2026-12-22T16:07:44+00:00 ket_thuc=2026-12-22T16:07:58+00:00
+link_failure rc=0 sec=645.766507935 bat_dau=2026-12-22T16:07:58+00:00 ket_thuc=2026-12-22T16:18:44+00:00
+link_degradation rc=1 sec=315.514350006 bat_dau=2026-12-22T16:18:44+00:00 ket_thuc=2026-12-22T16:23:59+00:00
+link_degradation: lan 1 FAIL -> bang chung lan 1 o lan1_link_degradation/, chay lai lan 2
+link_degradation rc=1 sec=976.421217971 bat_dau=2026-12-22T16:23:59+00:00 ket_thuc=2026-12-22T16:40:16+00:00
+reproducibility rc=1 sec=1903.463228526 bat_dau=2026-12-22T16:40:16+00:00 ket_thuc=2026-12-22T17:11:59+00:00
+reproducibility: lan 1 FAIL -> bang chung lan 1 o lan1_reproducibility/, chay lai lan 2
+=== chay tiep sau khi may ao treo, khoi dong lai VM; bo do dung hinh pid=3384 (nguong 1,5 s)
+deploy_tiep rc=0 sec=27.779858708 bat_dau=2026-12-22T23:38:07+00:00 ket_thuc=2026-12-22T23:38:34+00:00
+hoi_tu_tiep rc=0 sec_tu_dau_deploy=28.553765230 luc=2026-12-22T23:38:35+00:00

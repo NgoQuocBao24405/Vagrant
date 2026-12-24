@@ -1,0 +1,4 @@
+bo do dung hinh pid=2860 (nguong 1,5 s), bat dau 2026-12-24T15:13:10+00:00
+deploy rc=0 hoi_tu rc=0 sec_tu_dau_deploy=27.207446874
+smoke lan 1 rc=0 giay=13 hop_le=CO  
+Dung bo do luc 2026-12-24T15:17:20+00:00 theo yeu cau: Bao tat Memory integrity de VirtualBox thoat che do NEM, se do lai

@@ -1,0 +1,28 @@
+﻿# Buoc 0 - kiem tra sau khoi dong lai 24/12/2026 22:30 (gio may)
+Ket qua: VAN CON NEM, VirtualBox chua dung VT-x truc tiep. Dung do theo quy tac.
+
+## VBox.log (D:\VirtualBox VMs\may-ao-lab\Logs\VBox.log, ghi luc 22:34:09)
+00:00:00.937042 Using execution engine 1
+00:00:01.586920 HM: HMR3Init: Attempting fall back to NEM: VT-x is not available
+00:00:01.712137 NEM: WHvCapabilityCodeHypervisorPresent is TRUE, so this might work...
+00:00:01.712888 NEM:                      HypervisorPresent: 1
+
+## Windows
+HypervisorPresent=True; VBS status=2 (dang chay), SecurityServicesRunning=0, HVCI Enabled=0
+EnableVirtualizationBasedSecurity=1 (HKLM\SYSTEM\CurrentControlSet\Control\DeviceGuard)
+Su kien Hyper-V-Hypervisor luc boot 22:30:45 (Id 156/165/167): hypervisor van duoc nap
+Tinh nang dang bat: Microsoft-Hyper-V-All, VirtualMachinePlatform, HypervisorPlatform, WSL
+
+## Lan kiem tra 2 (sau khi dat EnableVirtualizationBasedSecurity=0, khoi dong 22:36:27)
+HypervisorPresent=True; VBS status=2; VBox.log van co: HM: HMR3Init: Attempting fall back to NEM: VT-x is not available
+Tinh nang van bat: Microsoft-Hyper-V-All, VirtualMachinePlatform, HypervisorPlatform, WSL
+
+## Lan kiem tra 3 (da tat Microsoft-Hyper-V-All, VirtualMachinePlatform, HypervisorPlatform; khoi dong 22:41:18)
+HypervisorPresent=True; VBS status=2; IsSecureKernelRunning=1; KeyGuardEnabled=1; CredGuardEnabled=0; LsaCfgFlags trong
+WindowsHello\Enabled=1 (Enhanced Sign-in Security / KeyGuard dung VBS)
+Su kien Hyper-V-VmSwitch van nap luc 22:41:20
+VBox.log van co: HM: HMR3Init: Attempting fall back to NEM: VT-x is not available
+
+## Lan kiem tra 4 (khoi dong 22:46:30): van NEM -> do tren NEM
+00:00:01.313529 HM: HMR3Init: Attempting fall back to NEM: VT-x is not available
+00:00:01.414269 NEM:                      HypervisorPresent: 1

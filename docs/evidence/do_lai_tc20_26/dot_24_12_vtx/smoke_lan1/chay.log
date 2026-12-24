@@ -1,0 +1,17 @@
+PASS  OSPF router_tru_so co 3 lang gieng Full (area 0/1/2)
+PASS  OSPF router_chi_nhanh co 2 lang gieng Full
+PASS  OSPF router_bien co 2 lang gieng Full
+PASS  OSPF router_chi_nhanh_2 co 1 lang gieng Full
+PASS  BGP router_bien Established voi 2 nha mang
+PASS  router_chi_nhanh co default route (O E2)
+PASS  may_ke_toan (VLAN 10) -> may_kinh_doanh (VLAN 11)
+PASS  may_ky_thuat (VLAN 12) -> may_chu_web
+PASS  may_tinh_chi_nhanh -> may_ke_toan
+PASS  may_tinh_chi_nhanh_2 -> may_chu_dns
+FAIL  may_tinh_chi_nhanh -> may_ngoai_internet (qua nha mang)
+FAIL  may_ke_toan -> may_ngoai_internet (qua nha mang)
+FAIL  DNS web.viqora.lab = 192.168.20.10
+FAIL  DNS ten la -> NXDOMAIN
+PASS  HTTP http://web.viqora.lab = 200
+----
+4 muc FAIL

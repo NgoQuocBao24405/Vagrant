@@ -1,0 +1,37 @@
+# TC27 – Bo bang chung: moi TC co it nhat 1 tep trong docs/evidence
+# thoi diem: 2026-12-24T17:28:22+00:00 | commit: 579bb6f | containerlab: 0.82.0
+THIEU TC01
+co    TC02  TC02_host-check_truoc.txt 
+co    TC03  TC03_vagrant_up_lan1_loi.log TC03_vagrant_up.log 
+co    TC04  TC04_provision_lan2.log 
+co    TC05  TC05_snapshot.log 
+THIEU TC06
+co    TC07  TC07_docker_ok.log 
+co    TC08  TC08_compose.log 
+co    TC09  TC09_docker_network.log 
+co    TC10  W6_TC10.log 
+co    TC11  W6_TC11.log 
+co    TC12  W6_TC12.log 
+co    TC13  TC13_17_tong_ket.log TC13_ospf_hai_vung.log W6_TC13.log 
+co    TC14  TC14_ebgp.log 
+co    TC15  TC15_bgp_khong_chinh_sach.log 
+co    TC16  TC16_ma_tran_ping.log 
+co    TC17  TC17_dns_web.log 
+co    TC18  W6_TC18.log 
+co    TC19  W6_TC19.log 
+co    TC20  TC20_21_tong_ket.log TC20_ping_lan1.txt TC20_ping_lan2.txt 
+co    TC21  TC21_loi_im_lang.log TC21_ping_mac_dinh_lan1.txt TC21_ping_mac_dinh_lan2.txt 
+co    TC22  TC22_iperf_gioi_han.json TC22_iperf_nen.json TC22_suy_giam.log 
+co    TC23  TC23_bat_goi_tin.log TC23_bgp.pcap TC23_dns_http.pcap 
+co    TC24  TC24_ci.log 
+co    TC25  TC25_26_tong_ket.log TC25_dung_lab_chu_ky1.log TC25_dung_lab_chu_ky2.log 
+co    TC26  TC26_offline.log TC26_offline_tong_ket.log TC26_tai_nguyen.log 
+co    TC28  TC28_33_tong_ket.log TC28_sinh_cau_hinh.log 
+co    TC29  TC29_vlan_tru_so.log 
+co    TC30  TC30_ospf_da_vung.log 
+co    TC31  TC31_32_tong_ket.log TC31_hai_nha_mang.log 
+co    TC32  TC32_chuyen_nha_mang.log 
+co    TC33  TC33_khop_cau_hinh_chay.log 
+
+So TC co bang chung: 30/32; thieu: TC01 TC06
+=> TC27: FAIL – bang chung 30/32 TC (thieu: TC01 TC06)

@@ -1,0 +1,8 @@
+tc,lan,che_do,gia_tri,don_vi,thoi_diem,commit
+TC22,1,nen-rtt,0.090,ms,2026-12-24T17:51:03+00:00,579bb6f
+TC22,1,nen-mat-goi,0,%,2026-12-24T17:51:03+00:00,579bb6f
+TC22,1,nen-thong-luong,8841.75,Mbit/s,2026-12-24T17:51:03+00:00,579bb6f
+TC22,1,suy_giam-rtt,53.038,ms,2026-12-24T17:51:03+00:00,579bb6f
+TC22,1,suy_giam-mat-goi,4,%,2026-12-24T17:51:03+00:00,579bb6f
+TC22,1,gioi_han-thong-luong,0,Mbit/s,2026-12-24T17:51:03+00:00,579bb6f
+TC22,1,sau-go-rtt,0.078,ms,2026-12-24T17:51:03+00:00,579bb6f

@@ -1,0 +1,7 @@
+bat_dau=2026-12-24T19:18:56+00:00
+ket_thuc=2026-12-24T19:30:13+00:00
+rc=1
+giay=677
+hop_le=KHONG (may ao dung hinh)
+2026-12-24T19:23:11+00:00 VM dung 202.6 s
+2026-12-24T19:27:01+00:00 VM dung 1.6 s

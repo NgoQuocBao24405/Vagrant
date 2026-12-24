@@ -1,0 +1,9 @@
+# TC21 – Loi im lang tren day_tru_so_chi_nhanh (netem loss 100% hai dau): timer mac dinh va timer tinh chinh
+# thoi diem: 2026-12-24T15:15:20+00:00 | commit: 579bb6f | containerlab: 0.82.0
+
+### Che do timer: mac_dinh
+  Timer intervals configured, Hello 10s, Dead 40s, Wait 40s, Retransmit 5
+
+## mac_dinh – lan 1
+  [t=4s] gay su co: containerlab tools netem set -n router_chi_nhanh -i eth1 --loss 100 >/dev/null && containerlab tools netem set -n router_tru_so -i eth2 --loss 100 >/dev/null
+  duong di trong luc su co: 192.168.30.1 * * * * * 192.168.30.1 

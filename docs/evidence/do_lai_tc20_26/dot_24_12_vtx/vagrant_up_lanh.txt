@@ -1,0 +1,1 @@
+﻿vagrant_up_lanh_s=56.3 luc=2026-12-24T15:34:09 (sau khoi dong lai may, VM poweroff)

@@ -1,0 +1,9 @@
+tc,lan,che_do,gia_tri,don_vi,thoi_diem,commit
+NFR02,1,dung-lab-den-hoi-tu,25.6,s,2026-12-24T18:50:57+00:00,579bb6f
+NFR04,1,so-muc-fail,0,muc,2026-12-24T18:52:59+00:00,579bb6f
+NFR02,2,dung-lab-den-hoi-tu,24.7,s,2026-12-24T18:53:27+00:00,579bb6f
+NFR04,2,so-muc-fail,1,muc,2026-12-24T19:16:01+00:00,579bb6f
+NFR02,3,dung-lab-den-hoi-tu,24.9,s,2026-12-24T19:16:29+00:00,579bb6f
+NFR04,3,so-muc-fail,0,muc,2026-12-24T19:18:31+00:00,579bb6f
+NFR03,1,ram-container-lab,218,MiB,2026-12-24T19:18:55+00:00,579bb6f
+NFR03,1,ram-may-ao-da-dung,892,MiB,2026-12-24T19:18:56+00:00,579bb6f

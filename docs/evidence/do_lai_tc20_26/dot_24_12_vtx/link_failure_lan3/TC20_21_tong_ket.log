@@ -1,0 +1,5 @@
+# Tong ket mo phong su co (2026-12-24T17:25:44+00:00, commit 579bb6f)
+PASS  TC20  gian doan khi rut day <= 2 s (NFR06) trong ca 3 lan
+PASS  TC21  timer mac dinh: gian doan ~ dead interval 40 s (<= 45 s); timer 1/4: <= 5 s (NFR06)
+----
+TAT CA PASS

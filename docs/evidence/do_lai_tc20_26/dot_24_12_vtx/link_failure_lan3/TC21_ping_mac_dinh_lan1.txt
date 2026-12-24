@@ -1,0 +1,30 @@
+PING 192.168.20.10 (192.168.20.10) 56(84) bytes of data.
+64 bytes from 192.168.20.10: icmp_seq=1 ttl=61 time=0.132 ms
+64 bytes from 192.168.20.10: icmp_seq=2 ttl=62 time=0.055 ms
+64 bytes from 192.168.20.10: icmp_seq=3 ttl=62 time=0.214 ms
+64 bytes from 192.168.20.10: icmp_seq=4 ttl=62 time=0.184 ms
+64 bytes from 192.168.20.10: icmp_seq=5 ttl=62 time=0.074 ms
+64 bytes from 192.168.20.10: icmp_seq=6 ttl=62 time=0.078 ms
+64 bytes from 192.168.20.10: icmp_seq=7 ttl=62 time=0.065 ms
+64 bytes from 192.168.20.10: icmp_seq=8 ttl=62 time=0.059 ms
+64 bytes from 192.168.20.10: icmp_seq=9 ttl=62 time=0.055 ms
+64 bytes from 192.168.20.10: icmp_seq=10 ttl=62 time=0.078 ms
+64 bytes from 192.168.20.10: icmp_seq=11 ttl=62 time=0.077 ms
+64 bytes from 192.168.20.10: icmp_seq=12 ttl=62 time=0.081 ms
+64 bytes from 192.168.20.10: icmp_seq=13 ttl=62 time=0.077 ms
+64 bytes from 192.168.20.10: icmp_seq=14 ttl=62 time=0.076 ms
+64 bytes from 192.168.20.10: icmp_seq=15 ttl=62 time=0.083 ms
+64 bytes from 192.168.20.10: icmp_seq=16 ttl=62 time=0.162 ms
+64 bytes from 192.168.20.10: icmp_seq=17 ttl=62 time=0.556 ms
+64 bytes from 192.168.20.10: icmp_seq=18 ttl=62 time=0.078 ms
+64 bytes from 192.168.20.10: icmp_seq=19 ttl=62 time=0.079 ms
+64 bytes from 192.168.20.10: icmp_seq=20 ttl=62 time=0.501 ms
+From 192.168.30.1 icmp_seq=125 Destination Host Unreachable
+From 192.168.30.1 icmp_seq=126 Destination Host Unreachable
+From 192.168.30.1 icmp_seq=127 Destination Host Unreachable
+From 192.168.30.1 icmp_seq=128 Destination Host Unreachable
+From 192.168.30.1 icmp_seq=129 Destination Host Unreachable
+
+--- 192.168.20.10 ping statistics ---
+139 packets transmitted, 20 received, +5 errors, 85.6115% packet loss, time 28763ms
+rtt min/avg/max/mdev = 0.055/0.138/0.556/0.137 ms, pipe 15

@@ -1,0 +1,25 @@
+# RAM luc lab on dinh 2026-12-22T16:06:04+00:00
+NAME                    MEM USAGE / LIMIT     CPU %
+router_nha_mang         24.61MiB / 5.784GiB   0.04%
+router_bien             28.68MiB / 5.784GiB   0.01%
+may_tinh_chi_nhanh      8.145MiB / 5.784GiB   0.00%
+may_ke_toan             8.812MiB / 5.784GiB   0.00%
+router_chi_nhanh        19.78MiB / 5.784GiB   0.02%
+may_tinh_chi_nhanh_2    8.141MiB / 5.784GiB   0.00%
+switch_may_chu          8.176MiB / 5.784GiB   0.00%
+router_nha_mang_2       27.41MiB / 5.784GiB   0.04%
+may_chu_dns             10.59MiB / 5.784GiB   0.00%
+may_ky_thuat            8.141MiB / 5.784GiB   0.00%
+switch_tru_so           8.266MiB / 5.784GiB   0.00%
+may_chu_web             6.328MiB / 5.784GiB   0.00%
+may_ngoai_internet      13.88MiB / 5.784GiB   0.00%
+may_kinh_doanh          12.92MiB / 5.784GiB   0.00%
+router_tru_so           33.49MiB / 5.784GiB   0.02%
+router_chi_nhanh_2      22.35MiB / 5.784GiB   0.03%
+edgeshark-edgeshark-1   18.66MiB / 5.784GiB   0.00%
+edgeshark-gostwire-1    35.02MiB / 5.784GiB   0.00%
+So container lab: 16; tong RAM: 250 MiB
+               total        used        free      shared  buff/cache   available
+Mem:            5923         832        4602           2         745        5091
+Swap:           2971           0        2971
+4

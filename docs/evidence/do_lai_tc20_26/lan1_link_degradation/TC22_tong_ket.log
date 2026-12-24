@@ -1,0 +1,4 @@
+# Tong ket suy giam lien ket (2026-12-22T16:23:59+00:00, commit 579bb6f)
+FAIL  TC22  RTT tang ~50 ms (0.068 -> 53.494); mat goi 5% (~5%); thong luong 10745.73 -> 0 Mbit/s
+----
+1 muc FAIL

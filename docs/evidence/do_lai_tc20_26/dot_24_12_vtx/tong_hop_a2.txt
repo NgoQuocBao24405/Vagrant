@@ -1,0 +1,12 @@
+a2: buoc=link_failure offline ram hinh tc27; bo do dung hinh pid=3288 (nguong 1,5 s), bat dau 2026-12-24T17:16:46+00:00
+deploy rc=0 hoi_tu rc=0 giay_tu_dau_deploy=29.715501471
+-- buoc link_failure 2026-12-24T17:17:16+00:00
+link_failure lan 3 rc=0 giay=507 hop_le=CO  
+-- buoc offline 2026-12-24T17:25:45+00:00
+offline lan 1 rc=0 giay=88 hop_le=CO  
+-- buoc ram 2026-12-24T17:27:15+00:00
+-- buoc hinh 2026-12-24T17:28:20+00:00
+-- buoc tc27 2026-12-24T17:28:22+00:00
+evidence_coverage lan 1 rc=1 giay=0 hop_le=CO
+--- dung hinh (toan bo a2):
+xong 2026-12-24T17:28:22+00:00
